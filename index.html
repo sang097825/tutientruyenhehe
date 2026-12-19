@@ -167,6 +167,19 @@
             <!-- Trạng thái lưu Cloud -->
             <p id="cloud-save-indicator" class="text-[11px] text-slate-400 -mt-2 hidden"></p>
 
+            <!-- Nút Thư cho Thiên Đạo -->
+            <button
+                type="button"
+                id="btn-open-heaven-letter"
+                class="w-full py-2.5 px-3.5 rounded-2xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-400/35 text-gold-300 text-xs font-semibold flex items-center justify-between gap-2 transition"
+            >
+                <span class="flex items-center gap-2">
+                    <span>📜</span>
+                    <span>Thư cho Thiên Đạo</span>
+                </span>
+                <span id="heaven-letter-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Đang áp dụng</span>
+            </button>
+
             <!-- Thẻ Tu Vi & Tuổi -->
             <div class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-4 space-y-3">
                 <div class="flex items-start justify-between gap-3">
@@ -432,6 +445,44 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL THƯ CHO THIÊN ĐẠO ==================== -->
+    <div id="heaven-letter-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-bold text-gold-300">📜 Thư cho Thiên Đạo</h3>
+                <button type="button" id="btn-close-heaven-letter" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Gửi lời dặn để Thiên Đạo (Gemini) điều chỉnh nhịp độ cốt truyện, tốc độ tăng tu vi, văn phong hoặc cách xây dựng nhân vật. Lời dặn này sẽ được áp dụng cho <strong class="text-slate-200">mọi lượt chơi tiếp theo</strong> và tự động lưu lên đám mây.
+            </p>
+            <div class="space-y-1.5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Gợi ý nhanh (bấm để thêm):</p>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Tu vi tăng chậm lại, mỗi lần đột phá phải có tích lũy và khảo nghiệm rõ ràng.">Tu vi tăng chậm lại</button>
+                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Tuyến truyện phát triển từ tốn, miêu tả chi tiết bối cảnh và tâm lý nhân vật.">Nhịp truyện chậm & chi tiết</button>
+                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Thêm nhiều tình tiết đời thường ở học viện và đối thoại hài hước tự nhiên.">Thêm đời thường / hài hước</button>
+                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Đừng cho nhân vật chính quá bá đạo, để thất bại hoặc gặp khó khăn hợp lý.">Không buff quá đà</button>
+                </div>
+            </div>
+            <textarea
+                id="heaven-letter-input"
+                rows="4"
+                maxlength="600"
+                placeholder="Ví dụ: Hãy để tu vi tăng thật chậm, tập trung vào việc rèn luyện cơ bản ở Tối Thể và tình bạn với Lâm Thiên Hạo..."
+                class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm resize-none"
+            ></textarea>
+            <p id="heaven-letter-status" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" id="btn-clear-heaven-letter" class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
+                    Xóa Thư
+                </button>
+                <button type="button" id="btn-save-heaven-letter" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
+                    Gửi Thiên Đạo
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL XÁC NHẬN CHƠI LẠI ==================== -->
     <div id="restart-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full max-w-sm bg-ink-900 rounded-3xl gold-border p-6 space-y-4 text-center">
@@ -633,6 +684,7 @@
             playerName: '',
             mode: 'companion', // 'companion' | 'custom_world'
             customOpening: '',
+            heavenLetter: '', // Góp ý / lời dặn gửi Thiên Đạo (Gemini)
             age: 15,
             realmIndex: 0,
             layer: 1,
@@ -677,6 +729,11 @@
             document.getElementById('stat-layer').textContent = `Tầng ${state.layer}/9`;
             document.getElementById('stat-progress-bar').style.width = `${Math.round((state.layer / 9) * 100)}%`;
             document.getElementById('stat-element').textContent = state.elementOrSoul;
+
+            const heavenBadge = document.getElementById('heaven-letter-badge');
+            if (heavenBadge) {
+                heavenBadge.classList.toggle('hidden', !state.heavenLetter.trim());
+            }
 
             const modeLabel = state.usingOffline ? 'Thiên Đạo Mô Phỏng (Offline)' : 'Thiên Đạo (Gemini AI)';
             document.getElementById('turn-badge').textContent = `Lượt ${state.turn} • ${modeLabel}`;
@@ -753,6 +810,7 @@
                 playerName: state.playerName,
                 mode: state.mode,
                 customOpening: state.customOpening,
+                heavenLetter: state.heavenLetter,
                 age: state.age,
                 realmIndex: state.realmIndex,
                 realmName: REALMS[state.realmIndex] || 'Tối Thể',
@@ -775,6 +833,7 @@
             state.playerName = saved.playerName || 'Đạo Hữu';
             state.mode = saved.mode || 'companion';
             state.customOpening = saved.customOpening || '';
+            state.heavenLetter = saved.heavenLetter || '';
             state.age = saved.age || 15;
             state.realmIndex = typeof saved.realmIndex === 'number' ? saved.realmIndex : 0;
             state.layer = saved.layer || 1;
@@ -865,9 +924,13 @@
                 ? `Người chơi KHÔNG phải nhân vật chính mà là bạn của nhân vật chính Lâm Thiên Hạo (nghịch thiên, chín chắn, không ngu dốt). Bối cảnh ban đầu ở học viện.`
                 : `Người chơi đang ở chế độ TỰ TẠO THẾ GIỚI (độc hành, không bắt buộc có Lâm Thiên Hạo).`;
 
+            const heavenNote = state.heavenLetter.trim()
+                ? `\n[THƯ CHO THIÊN ĐẠO - LỜI DẶN BẮT BUỘC CỦA NGƯỜI CHƠI]: ${state.heavenLetter.trim()}\nHãy tuân thủ nghiêm túc lời dặn này khi điều chỉnh nhịp độ cốt truyện và tốc độ tăng tu vi.`
+                : '';
+
             const systemPrompt = `Bạn là người dẫn truyện (Game Master) cho game Text RPG Tu Tiên tiếng Việt.
 Hệ thống 10 cảnh giới (mỗi cảnh giới 9 tầng): Tối Thể, Ngưng Khí (khai mở nguyên tố: hỏa, thủy/hàn, kim, thổ, mộc, lôi, quang, ám, phong), Thông U, Huyền Võ (ngưng tụ võ hồn), Thiên Võ, Tôn Giả, Linh Tướng (ngưng tụ võ hồn thành pháp tướng), Quy Chân, Độ Kiếp, Thánh Cảnh.
-${modeInstruction}
+${modeInstruction}${heavenNote}
 Trạng thái hiện tại: Tên=${state.playerName}, Tuổi=${state.age}, Cảnh giới=${REALMS[state.realmIndex]} Tầng ${state.layer}/9, Lượt=${state.turn}.
 Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
 {"story":"đoạn truyện 2-3 đoạn ngắn hấp dẫn tiếng Việt","choices":["lựa chọn 1","lựa chọn 2","lựa chọn 3"],"realmIndex":${state.realmIndex},"layer":${state.layer},"ageDelta":0,"elementOrSoul":"giữ nguyên hoặc cập nhật nếu đột phá","companionNote":"cập nhật ngắn trạng thái Lâm Thiên Hạo nếu có"}`;
@@ -1004,6 +1067,52 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             apiKeyInput.value = '';
             apiTestStatus.textContent = 'Đã xóa Key khỏi trình duyệt.';
             apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
+        });
+
+        // Modal Thư cho Thiên Đạo
+        const heavenModal = document.getElementById('heaven-letter-modal');
+        const heavenInput = document.getElementById('heaven-letter-input');
+        const heavenStatus = document.getElementById('heaven-letter-status');
+
+        document.getElementById('btn-open-heaven-letter').addEventListener('click', () => {
+            heavenInput.value = state.heavenLetter || '';
+            heavenStatus.classList.add('hidden');
+            heavenModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-heaven-letter').addEventListener('click', () => heavenModal.classList.add('hidden'));
+
+        document.querySelectorAll('.heaven-tag').forEach((tagBtn) => {
+            tagBtn.addEventListener('click', () => {
+                const snippet = tagBtn.getAttribute('data-text') || '';
+                if (!snippet) return;
+                const current = heavenInput.value.trim();
+                heavenInput.value = current ? `${current}\n- ${snippet}` : `- ${snippet}`;
+                heavenInput.focus();
+            });
+        });
+
+        document.getElementById('btn-save-heaven-letter').addEventListener('click', () => {
+            state.heavenLetter = heavenInput.value.trim();
+            updateHUD();
+            if (typeof window.saveGameToCloud === 'function') {
+                window.saveGameToCloud(buildSavePayload());
+            }
+            heavenStatus.textContent = state.heavenLetter
+                ? 'Đã gửi Thư cho Thiên Đạo! Áp dụng cho các lượt tiếp theo.'
+                : 'Đã xóa lời dặn cho Thiên Đạo.';
+            heavenStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            setTimeout(() => heavenModal.classList.add('hidden'), 650);
+        });
+
+        document.getElementById('btn-clear-heaven-letter').addEventListener('click', () => {
+            heavenInput.value = '';
+            state.heavenLetter = '';
+            updateHUD();
+            if (typeof window.saveGameToCloud === 'function') {
+                window.saveGameToCloud(buildSavePayload());
+            }
+            heavenStatus.textContent = 'Đã xóa Thư cho Thiên Đạo.';
+            heavenStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
         });
 
         // Modal chơi lại
