@@ -82,6 +82,31 @@
                 </p>
             </div>
 
+            <!-- Trạng thái Tài Khoản (Cloud) -->
+            <div id="auth-status-bar" class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-3.5 flex items-center justify-between gap-2 text-left">
+                <div class="min-w-0">
+                    <p id="auth-status-label" class="text-[11px] uppercase tracking-wider text-slate-400">Tài khoản đám mây</p>
+                    <p id="auth-status-email" class="text-xs font-medium text-slate-200 truncate">Chưa đăng nhập</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-open-auth" class="px-3 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-300 text-xs font-semibold transition">
+                        Đăng nhập
+                    </button>
+                    <button type="button" id="btn-logout" class="hidden px-3 py-1.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
+                        Đăng xuất
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nút Tiếp tục hành trình cũ (nếu có dữ liệu đã lưu trên Cloud) -->
+            <button
+                type="button"
+                id="btn-continue-cloud"
+                class="hidden w-full py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-semibold text-sm transition"
+            >
+                ↻ Tiếp Tục Hành Trình Đã Lưu
+            </button>
+
             <form id="start-form" class="space-y-4 text-left">
                 <div>
                     <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-gold-300/90 mb-2">
@@ -100,7 +125,7 @@
                     type="submit"
                     class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm tracking-wide hover:from-gold-400 hover:to-gold-300 transition shadow-lg shadow-gold-500/15"
                 >
-                    Tiếp Tục
+                    Tiếp Tục (Tạo Mới)
                 </button>
             </form>
 
@@ -127,6 +152,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-save-cloud" title="Lưu tiến trình" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-emerald-300 transition text-sm">
+                        ☁
+                    </button>
                     <button type="button" id="btn-open-settings" title="Cấu hình API Key" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-gold-300 transition text-sm">
                         ⚙
                     </button>
@@ -135,6 +163,9 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Trạng thái lưu Cloud -->
+            <p id="cloud-save-indicator" class="text-[11px] text-slate-400 -mt-2 hidden"></p>
 
             <!-- Thẻ Tu Vi & Tuổi -->
             <div class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-4 space-y-3">
@@ -214,6 +245,51 @@
                 </form>
             </div>
         </main>
+    </div>
+
+    <!-- ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="auth-modal-title" class="font-serif text-xl font-bold text-gold-300">Đăng Nhập Tài Khoản</h3>
+                <button type="button" id="btn-close-auth" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Đăng nhập để tự động lưu tiến trình tu luyện (Đạo danh, Tuổi, Tu vi, Lịch sử truyện) và chơi tiếp trên mọi thiết bị.
+            </p>
+            <form id="auth-form" class="space-y-3">
+                <div>
+                    <label for="auth-email-input" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+                    <input
+                        type="email"
+                        id="auth-email-input"
+                        required
+                        placeholder="daohu@example.com"
+                        class="w-full px-4 py-2.5 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
+                    >
+                </div>
+                <div>
+                    <label for="auth-password-input" class="block text-xs font-medium text-slate-300 mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+                    <input
+                        type="password"
+                        id="auth-password-input"
+                        required
+                        minlength="6"
+                        placeholder="••••••"
+                        class="w-full px-4 py-2.5 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
+                    >
+                </div>
+                <p id="auth-error-msg" class="hidden text-xs rounded-xl px-3 py-2 border bg-rose-950/70 border-rose-500/40 text-rose-200"></p>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" id="btn-toggle-auth-mode" class="text-xs text-gold-300 hover:underline">
+                        Chưa có tài khoản? Đăng ký
+                    </button>
+                    <button type="submit" id="btn-auth-submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
+                        Đăng Nhập
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ==================== BẢNG CHỌN CHẾ ĐỘ & MỞ ĐẦU (MODAL) ==================== -->
@@ -360,13 +436,190 @@
     <div id="restart-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full max-w-sm bg-ink-900 rounded-3xl gold-border p-6 space-y-4 text-center">
             <h3 class="font-serif text-xl font-bold text-gold-300">Trùng Sinh Lại?</h3>
-            <p class="text-sm text-slate-400">Toàn bộ tiến trình tu luyện hiện tại sẽ bị xóa. Ngươi chắc chắn muốn quay về màn hình bắt đầu?</p>
+            <p class="text-sm text-slate-400">Ngươi chắc chắn muốn quay về màn hình bắt đầu?</p>
             <div class="flex items-center justify-center gap-3 pt-1">
                 <button type="button" id="btn-cancel-restart" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-200 text-sm font-medium transition">Hủy</button>
-                <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Chơi Lại</button>
+                <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Về Trang Đầu</button>
             </div>
         </div>
     </div>
+
+    <!-- ==================== FIREBASE CLOUD SYNC (MODULE) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiYYydB72b8P_wwQYHM3wrFrfveHPxMco",
+            authDomain: "tutientruyenhehe.firebaseapp.com",
+            projectId: "tutientruyenhehe",
+            storageBucket: "tutientruyenhehe.firebasestorage.app",
+            messagingSenderId: "1006015328177",
+            appId: "1:1006015328177:web:a054c821488d11d5e35790",
+            measurementId: "G-3J92RSHSZ6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'tutientruyenhehe';
+
+        let currentUser = null;
+        let cachedCloudSave = null;
+        let isRegisterMode = false;
+
+        // Elements
+        const authStatusLabel = document.getElementById('auth-status-label');
+        const authStatusEmail = document.getElementById('auth-status-email');
+        const btnOpenAuth = document.getElementById('btn-open-auth');
+        const btnLogout = document.getElementById('btn-logout');
+        const btnContinueCloud = document.getElementById('btn-continue-cloud');
+        const cloudSaveIndicator = document.getElementById('cloud-save-indicator');
+
+        const authModal = document.getElementById('auth-modal');
+        const authModalTitle = document.getElementById('auth-modal-title');
+        const authForm = document.getElementById('auth-form');
+        const authEmailInput = document.getElementById('auth-email-input');
+        const authPasswordInput = document.getElementById('auth-password-input');
+        const authErrorMsg = document.getElementById('auth-error-msg');
+        const btnToggleAuthMode = document.getElementById('btn-toggle-auth-mode');
+        const btnAuthSubmit = document.getElementById('btn-auth-submit');
+
+        function setSaveIndicator(text, colorClass = 'text-slate-400') {
+            cloudSaveIndicator.textContent = text;
+            cloudSaveIndicator.className = `text-[11px] -mt-2 ${colorClass}`;
+            cloudSaveIndicator.classList.remove('hidden');
+        }
+
+        function getSaveDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'users', uid, 'saves', 'current');
+        }
+
+        async function loadCloudSave(uid) {
+            try {
+                const snap = await getDoc(getSaveDocRef(uid));
+                if (snap.exists()) {
+                    cachedCloudSave = snap.data();
+                    btnContinueCloud.textContent = `↻ Tiếp Tục: ${cachedCloudSave.playerName} (${cachedCloudSave.realmName || 'Tối Thể'} Tầng ${cachedCloudSave.layer || 1})`;
+                    btnContinueCloud.classList.remove('hidden');
+                } else {
+                    cachedCloudSave = null;
+                    btnContinueCloud.classList.add('hidden');
+                }
+            } catch (err) {
+                console.warn('Không tải được save từ Firestore:', err);
+                cachedCloudSave = null;
+                btnContinueCloud.classList.add('hidden');
+            }
+        }
+
+        // Gắn hàm lưu lên window để logic game gọi sau mỗi lượt
+        window.saveGameToCloud = async function (payload) {
+            if (!currentUser) return;
+            setSaveIndicator('Đang lưu lên đám mây...', 'text-gold-300/80');
+            try {
+                await setDoc(getSaveDocRef(currentUser.uid), {
+                    ...payload,
+                    updatedAt: Date.now()
+                });
+                cachedCloudSave = payload;
+                setSaveIndicator('✓ Đã lưu tiến trình trên đám mây', 'text-emerald-400');
+            } catch (err) {
+                console.warn('Lưu thất bại:', err);
+                setSaveIndicator('⚠ Lưu thất bại (kiểm tra Firestore)', 'text-rose-400');
+            }
+        };
+
+        // Lắng nghe trạng thái đăng nhập
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                authStatusLabel.textContent = 'Đã đăng nhập';
+                authStatusEmail.textContent = user.email || user.uid;
+                btnOpenAuth.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+                await loadCloudSave(user.uid);
+            } else {
+                authStatusLabel.textContent = 'Tài khoản đám mây';
+                authStatusEmail.textContent = 'Chưa đăng nhập (chỉ lưu tạm)';
+                btnOpenAuth.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                btnContinueCloud.classList.add('hidden');
+                cachedCloudSave = null;
+                cloudSaveIndicator.classList.add('hidden');
+            }
+        });
+
+        // Mở / đóng modal đăng nhập
+        btnOpenAuth.addEventListener('click', () => {
+            authErrorMsg.classList.add('hidden');
+            authModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+
+        btnToggleAuthMode.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            authModalTitle.textContent = isRegisterMode ? 'Đăng Ký Tài Khoản Mới' : 'Đăng Nhập Tài Khoản';
+            btnAuthSubmit.textContent = isRegisterMode ? 'Đăng Ký' : 'Đăng Nhập';
+            btnToggleAuthMode.textContent = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
+            authErrorMsg.classList.add('hidden');
+        });
+
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = authEmailInput.value.trim();
+            const password = authPasswordInput.value;
+            authErrorMsg.classList.add('hidden');
+            btnAuthSubmit.disabled = true;
+
+            try {
+                if (isRegisterMode) {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+                authModal.classList.add('hidden');
+                authPasswordInput.value = '';
+            } catch (err) {
+                authErrorMsg.textContent = `Lỗi: ${err.code || err.message}`;
+                authErrorMsg.classList.remove('hidden');
+            } finally {
+                btnAuthSubmit.disabled = false;
+            }
+        });
+
+        btnLogout.addEventListener('click', async () => {
+            await signOut(auth);
+        });
+
+        btnContinueCloud.addEventListener('click', () => {
+            if (cachedCloudSave && typeof window.resumeSavedGame === 'function') {
+                window.resumeSavedGame(cachedCloudSave);
+            }
+        });
+
+        document.getElementById('btn-save-cloud').addEventListener('click', () => {
+            if (!currentUser) {
+                authModal.classList.remove('hidden');
+                return;
+            }
+            if (typeof window.triggerManualCloudSave === 'function') {
+                window.triggerManualCloudSave();
+            }
+        });
+    </script>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
@@ -386,7 +639,8 @@
             elementOrSoul: 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)',
             companionNote: 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.',
             turn: 1,
-            history: [],
+            storyLog: [], // [{role, text}]
+            lastChoices: [],
             loading: false,
             usingOffline: false
         };
@@ -403,7 +657,6 @@
         const errorText = document.getElementById('error-text');
         const realmListEl = document.getElementById('realm-list');
 
-        // Render danh sách cảnh giới ở cột trái
         function renderRealmList() {
             realmListEl.innerHTML = REALMS.map((r, idx) => {
                 const active = idx === state.realmIndex;
@@ -454,7 +707,11 @@
             errorBanner.classList.add('hidden');
         }
 
-        function appendStoryCard(role, text) {
+        function appendStoryCard(role, text, saveToLog = true) {
+            if (saveToLog) {
+                state.storyLog.push({ role, text });
+                if (state.storyLog.length > 60) state.storyLog.shift();
+            }
             const card = document.createElement('div');
             card.className = 'fade-up ' + (
                 role === 'player'
@@ -476,8 +733,9 @@
         }
 
         function renderChoices(choices) {
+            state.lastChoices = (choices || []).slice(0, 3);
             choicesContainer.innerHTML = '';
-            (choices || []).slice(0, 3).forEach((choice, idx) => {
+            state.lastChoices.forEach((choice, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-ink-950 hover:bg-ink-850 border border-gold-500/25 hover:border-gold-400 transition flex items-center gap-3 group';
@@ -490,11 +748,58 @@
             });
         }
 
+        function buildSavePayload() {
+            return {
+                playerName: state.playerName,
+                mode: state.mode,
+                customOpening: state.customOpening,
+                age: state.age,
+                realmIndex: state.realmIndex,
+                realmName: REALMS[state.realmIndex] || 'Tối Thể',
+                layer: state.layer,
+                elementOrSoul: state.elementOrSoul,
+                companionNote: state.companionNote,
+                turn: state.turn,
+                storyLog: state.storyLog.slice(-40),
+                lastChoices: state.lastChoices
+            };
+        }
+
+        window.triggerManualCloudSave = function () {
+            if (typeof window.saveGameToCloud === 'function') {
+                window.saveGameToCloud(buildSavePayload());
+            }
+        };
+
+        window.resumeSavedGame = function (saved) {
+            state.playerName = saved.playerName || 'Đạo Hữu';
+            state.mode = saved.mode || 'companion';
+            state.customOpening = saved.customOpening || '';
+            state.age = saved.age || 15;
+            state.realmIndex = typeof saved.realmIndex === 'number' ? saved.realmIndex : 0;
+            state.layer = saved.layer || 1;
+            state.elementOrSoul = saved.elementOrSoul || 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)';
+            state.companionNote = saved.companionNote || 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.';
+            state.turn = saved.turn || 1;
+            state.storyLog = Array.isArray(saved.storyLog) ? saved.storyLog : [];
+            state.lastChoices = Array.isArray(saved.lastChoices) && saved.lastChoices.length >= 3
+                ? saved.lastChoices
+                : ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng'];
+
+            storyContainer.innerHTML = '';
+            state.storyLog.forEach(entry => appendStoryCard(entry.role, entry.text, false));
+            renderChoices(state.lastChoices);
+            hideError();
+
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            updateHUD();
+        };
+
         function getApiKey() {
             return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
         }
 
-        // Bộ sinh truyện Offline dự phòng khi chưa có API key hoặc lỗi mạng
         function generateOfflineTurn(actionText) {
             const isFirst = !actionText;
             let story = '';
@@ -521,7 +826,6 @@
                     ];
                 }
             } else {
-                // Tăng tiến nhẹ tu vi theo lượt để người chơi cảm nhận sự phát triển
                 if (state.turn % 2 === 0) {
                     state.layer += 1;
                     if (state.layer > 9) {
@@ -637,9 +941,12 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             appendStoryCard('ai', result.story);
             renderChoices(result.choices);
             updateHUD();
+
+            if (typeof window.saveGameToCloud === 'function') {
+                window.saveGameToCloud(buildSavePayload());
+            }
         }
 
-        // Hàm khởi động game được gọi từ Modal chọn chế độ
         window.startGame = function (playerName, customOpening, mode) {
             state.playerName = playerName;
             state.mode = mode || 'companion';
@@ -650,7 +957,8 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             state.elementOrSoul = 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)';
             state.companionNote = 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.';
             state.turn = 1;
-            state.history = [];
+            state.storyLog = [];
+            state.lastChoices = [];
             storyContainer.innerHTML = '';
             hideError();
 
@@ -660,7 +968,6 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             handlePlayerAction('');
         };
 
-        // Gửi hành động tự nhập
         customActionForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const text = customActionInput.value.trim();
