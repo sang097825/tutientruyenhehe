@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nghịch Thiên Đồng Hành - Tu Tiên Text RPG</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ tiếng Việt đẹp: Inter & Noto Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Noto Serif', 'serif'],
+                    },
+                    colors: {
+                        ink: {
+                            950: '#0b0f19',
+                            900: '#111827',
+                            850: '#172033',
+                            800: '#1f293d',
+                            700: '#2d3b55',
+                        },
+                        gold: {
+                            300: '#f5d98a',
+                            400: '#e5be5f',
+                            500: '#c99b32',
+                            600: '#a37a1e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #172033 0%, #0b0f19 55%, #070a12 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .gold-border {
+            border: 1px solid rgba(229, 190, 95, 0.28);
+            box-shadow: 0 0 24px rgba(201, 155, 50, 0.06);
+        }
+        .story-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .story-scroll::-webkit-scrollbar-track {
+            background: rgba(17, 24, 39, 0.6);
+        }
+        .story-scroll::-webkit-scrollbar-thumb {
+            background: rgba(229, 190, 95, 0.35);
+            border-radius: 999px;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up {
+            animation: fadeUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+    <!-- ==================== MÀN HÌNH BẮT ĐẦU ==================== -->
+    <div id="start-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-ink-900/95 backdrop-blur rounded-3xl gold-border p-7 sm:p-8 space-y-6 text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-400/20 to-gold-500/10 border border-gold-400/40 flex items-center justify-center text-2xl">
+                ✦
+            </div>
+            <div class="space-y-2">
+                <p class="text-xs uppercase tracking-[0.25em] text-gold-400 font-semibold">Tu Tiên Text RPG</p>
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-gold-300">Nghịch Thiên Đồng Hành</h1>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Khởi đầu năm <span class="text-slate-200 font-medium">15 tuổi</span> tại cảnh giới <span class="text-gold-300 font-medium">Tối Thể Tầng 1</span>. Bước lên con đường nghịch thiên cải mệnh.
+                </p>
+            </div>
+
+            <form id="start-form" class="space-y-4 text-left">
+                <div>
+                    <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-gold-300/90 mb-2">
+                        Nhập Đạo Danh (Tên Nhân Vật)
+                    </label>
+                    <input
+                        type="text"
+                        id="player-name-input"
+                        required
+                        maxlength="32"
+                        placeholder="Ví dụ: Tiêu Phàm, Trần Huyền..."
+                        class="w-full px-4 py-3.5 rounded-2xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 transition"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm tracking-wide hover:from-gold-400 hover:to-gold-300 transition shadow-lg shadow-gold-500/15"
+                >
+                    Tiếp Tục
+                </button>
+            </form>
+
+            <div class="pt-1 flex items-center justify-center gap-4 text-xs text-slate-400">
+                <button type="button" id="btn-open-settings-start" class="hover:text-gold-300 underline underline-offset-4 transition">
+                    ⚙ Cấu hình Gemini API Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GIAO DIỆN CHƠI CHÍNH ==================== -->
+    <div id="game-screen" class="hidden h-screen flex flex-col lg:flex-row overflow-hidden">
+        <!-- Cột trái: Thông tin nhân vật & Cảnh giới -->
+        <aside class="w-full lg:w-80 xl:w-96 shrink-0 bg-ink-900/95 border-b lg:border-b-0 lg:border-r border-gold-500/20 p-4 sm:p-5 flex flex-col gap-4 overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-gold-300 shrink-0">
+                        ✦
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-serif font-bold text-gold-300 truncate text-base">Nghịch Thiên Đồng Hành</h2>
+                        <p id="turn-badge" class="text-xs text-slate-400 truncate">Lượt 1 • Thiên Đạo Mô Phỏng</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-open-settings" title="Cấu hình API Key" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-gold-300 transition text-sm">
+                        ⚙
+                    </button>
+                    <button type="button" id="btn-open-restart" title="Chơi lại" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-gold-300 transition text-sm">
+                        ↻
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thẻ Tu Vi & Tuổi -->
+            <div class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Đạo Danh</p>
+                        <p id="stat-name" class="font-serif font-bold text-gold-300 text-lg leading-tight">—</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Tuổi</p>
+                        <p class="font-semibold text-slate-100"><span id="stat-age">15</span> <span class="text-xs text-slate-400 font-normal">tuổi</span></p>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Tu Vi Hiện Tại</p>
+                        <span id="stat-layer" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-400/30">Tầng 1/9</span>
+                    </div>
+                    <p id="stat-realm" class="font-serif text-xl font-bold text-emerald-300">Tối Thể</p>
+                    <div class="w-full h-2 rounded-full bg-ink-800 overflow-hidden">
+                        <div id="stat-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-500" style="width: 11%;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-0.5">Nguyên Tố / Võ Hồn / Pháp Tướng</p>
+                    <p id="stat-element" class="text-xs text-slate-300 leading-relaxed">Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)</p>
+                </div>
+            </div>
+
+            <!-- Thẻ Đồng Hành / Chế Độ -->
+            <div id="companion-card" class="rounded-2xl bg-ink-950/90 border border-gold-500/20 p-4 space-y-1">
+                <p id="companion-tag" class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">● Bằng Hữu • Nhân Vật Chính</p>
+                <p id="companion-name" class="font-serif font-bold text-slate-100">Lâm Thiên Hạo</p>
+                <p id="companion-note" class="text-xs text-slate-400 leading-relaxed">Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.</p>
+            </div>
+
+            <!-- Danh sách 10 cảnh giới -->
+            <div class="hidden lg:block space-y-2 mt-auto pt-2">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hệ Thống Cảnh Giới (9 tầng/cảnh)</p>
+                <div id="realm-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+        </aside>
+
+        <!-- Cột phải: Nội dung truyện & Lựa chọn -->
+        <main class="flex-1 flex flex-col min-h-0 bg-ink-950/40">
+            <!-- Vùng hiển thị cốt truyện -->
+            <div id="story-container" class="flex-1 overflow-y-auto story-scroll p-4 sm:p-6 lg:p-8 space-y-5">
+                <!-- Các lượt truyện sẽ được thêm vào đây -->
+            </div>
+
+            <!-- Thanh báo lỗi nếu có -->
+            <div id="error-banner" class="hidden mx-4 sm:mx-6 mb-3 px-4 py-3 rounded-2xl bg-rose-950/90 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start justify-between gap-3">
+                <span id="error-text" class="leading-relaxed"></span>
+                <button type="button" id="btn-close-error" class="text-rose-300 hover:text-white font-bold px-1">×</button>
+            </div>
+
+            <!-- Vùng 3 lựa chọn + ô nhập tự do -->
+            <div class="shrink-0 bg-ink-900/95 border-t border-gold-500/20 p-4 sm:p-5 space-y-3">
+                <div id="choices-container" class="grid grid-cols-1 gap-2"></div>
+
+                <form id="custom-action-form" class="flex items-center gap-2">
+                    <input
+                        type="text"
+                        id="custom-action-input"
+                        placeholder="Hoặc tự nhập hướng đi / hành động ngươi muốn..."
+                        class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-ink-950 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition"
+                    >
+                    <button
+                        type="submit"
+                        id="btn-send-action"
+                        class="shrink-0 px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm hover:from-gold-400 hover:to-gold-300 transition disabled:opacity-50"
+                    >
+                        Gửi
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== BẢNG CHỌN CHẾ ĐỘ & MỞ ĐẦU (MODAL) ==================== -->
+    <div id="opening-choice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-5 text-center">
+            <!-- Bước 1: Chọn chế độ chơi -->
+            <div id="mode-select-step" class="space-y-5">
+                <div class="space-y-1.5">
+                    <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Khởi Đầu Hành Trình</p>
+                    <h2 class="font-serif text-2xl font-bold text-gold-300">Chọn Thế Giới Tu Tiên</h2>
+                    <p class="text-sm text-slate-400">
+                        Ngươi muốn tự tạo một thế giới mới hay đồng hành cùng nhân vật chính <span class="text-gold-300 font-medium">Lâm Thiên Hạo</span>?
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <button
+                        type="button"
+                        id="btn-mode-companion"
+                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
+                    >
+                        <div class="text-gold-300 font-semibold text-sm">🤝 Đồng hành cùng Lâm Thiên Hạo</div>
+                        <div class="text-xs text-slate-400">Bước vào Học Viện cùng bằng hữu nghịch thiên.</div>
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-mode-custom-world"
+                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
+                    >
+                        <div class="text-gold-300 font-semibold text-sm">🌌 Tự tạo thế giới</div>
+                        <div class="text-xs text-slate-400">Tự định hình bối cảnh và vận mệnh tu tiên riêng.</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 2: Chọn ngẫu nhiên hoặc tự nhập -->
+            <div id="opening-select-step" class="hidden space-y-5">
+                <div class="space-y-1.5">
+                    <p id="opening-step-tag" class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Khởi Đầu Hành Trình</p>
+                    <h2 id="opening-step-title" class="font-serif text-2xl font-bold text-gold-300">Chọn Cách Mở Đầu</h2>
+                    <p id="opening-step-desc" class="text-sm text-slate-400">
+                        Ngươi muốn bắt đầu câu chuyện theo hướng nào?
+                    </p>
+                </div>
+
+                <div id="opening-choice-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <button
+                        type="button"
+                        id="btn-opening-random"
+                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
+                    >
+                        <div class="text-gold-300 font-semibold text-sm">🎲 Ngẫu nhiên</div>
+                        <div id="btn-opening-random-desc" class="text-xs text-slate-400">Bắt đầu theo kịch bản do Thiên Đạo sắp đặt.</div>
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-opening-custom"
+                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
+                    >
+                        <div id="btn-opening-custom-label" class="text-gold-300 font-semibold text-sm">✍️ Tự viết mở đầu</div>
+                        <div id="btn-opening-custom-desc" class="text-xs text-slate-400">Tự nhập hoàn cảnh, sự kiện khởi đầu theo ý muốn.</div>
+                    </button>
+                </div>
+
+                <div id="custom-opening-box" class="hidden space-y-3 text-left">
+                    <label id="custom-opening-label" for="custom-opening-input" class="block text-xs font-semibold uppercase tracking-wider text-gold-300/90">
+                        Nội dung mở đầu của ngươi
+                    </label>
+                    <textarea
+                        id="custom-opening-input"
+                        rows="4"
+                        maxlength="600"
+                        placeholder="Ví dụ: Ta và Lâm Thiên Hạo tình cờ nhặt được một mảnh ngọc cổ phát sáng sau giờ luyện thể ở hậu sơn Học Viện..."
+                        class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 transition text-sm resize-none"
+                    ></textarea>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button
+                            type="button"
+                            id="btn-custom-back"
+                            class="px-4 py-2 rounded-xl bg-ink-800 text-slate-300 hover:bg-ink-700 text-sm font-medium transition"
+                        >
+                            Quay lại
+                        </button>
+                        <button
+                            type="button"
+                            id="btn-custom-confirm"
+                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm hover:from-gold-400 hover:to-gold-300 transition shadow"
+                        >
+                            Bắt Đầu Tu Luyện
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <button
+                        type="button"
+                        id="btn-back-to-mode"
+                        class="text-xs text-gold-300/80 hover:text-gold-300 underline underline-offset-4 transition"
+                    >
+                        ← Chọn lại chế độ chơi
+                    </button>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="btn-opening-cancel"
+                class="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4 transition"
+            >
+                Hủy / Đổi lại tên
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CẤU HÌNH API KEY ==================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-bold text-gold-300">Cấu Hình Thiên Đạo (API Key)</h3>
+                <button type="button" id="btn-close-settings" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Nhập Gemini API Key để bật chế độ kể truyện AI trực tuyến. Key được lưu cục bộ trên trình duyệt (<code class="text-gold-300">localStorage</code>). Nếu bỏ trống hoặc gặp lỗi mạng khi mở <code class="text-gold-300">file://</code>, game tự động chạy chế độ <strong class="text-slate-200">Kể chuyện Offline (Thiên Đạo Mô Phỏng)</strong>.
+            </p>
+            <input
+                type="password"
+                id="api-key-input"
+                placeholder="AIzaSy..."
+                class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
+            >
+            <p id="api-test-status" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" id="btn-clear-key" class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
+                    Xóa Key
+                </button>
+                <button type="button" id="btn-save-key" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
+                    Lưu Cấu Hình
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL XÁC NHẬN CHƠI LẠI ==================== -->
+    <div id="restart-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-ink-900 rounded-3xl gold-border p-6 space-y-4 text-center">
+            <h3 class="font-serif text-xl font-bold text-gold-300">Trùng Sinh Lại?</h3>
+            <p class="text-sm text-slate-400">Toàn bộ tiến trình tu luyện hiện tại sẽ bị xóa. Ngươi chắc chắn muốn quay về màn hình bắt đầu?</p>
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <button type="button" id="btn-cancel-restart" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-200 text-sm font-medium transition">Hủy</button>
+                <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Chơi Lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        const REALMS = [
+            'Tối Thể', 'Ngưng Khí', 'Thông U', 'Huyền Võ', 'Thiên Võ',
+            'Tôn Giả', 'Linh Tướng', 'Quy Chân', 'Độ Kiếp', 'Thánh Cảnh'
+        ];
+        const API_KEY_STORAGE = 'TU_TIEN_GEMINI_API_KEY';
+
+        const state = {
+            playerName: '',
+            mode: 'companion', // 'companion' | 'custom_world'
+            customOpening: '',
+            age: 15,
+            realmIndex: 0,
+            layer: 1,
+            elementOrSoul: 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)',
+            companionNote: 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.',
+            turn: 1,
+            history: [],
+            loading: false,
+            usingOffline: false
+        };
+
+        // Elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const storyContainer = document.getElementById('story-container');
+        const choicesContainer = document.getElementById('choices-container');
+        const customActionForm = document.getElementById('custom-action-form');
+        const customActionInput = document.getElementById('custom-action-input');
+        const btnSendAction = document.getElementById('btn-send-action');
+        const errorBanner = document.getElementById('error-banner');
+        const errorText = document.getElementById('error-text');
+        const realmListEl = document.getElementById('realm-list');
+
+        // Render danh sách cảnh giới ở cột trái
+        function renderRealmList() {
+            realmListEl.innerHTML = REALMS.map((r, idx) => {
+                const active = idx === state.realmIndex;
+                return `<span class="text-[11px] px-2 py-1 rounded-lg border ${
+                    active
+                        ? 'bg-gold-500/20 border-gold-400 text-gold-300 font-semibold'
+                        : idx < state.realmIndex
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        : 'bg-ink-950 border-gold-500/15 text-slate-400'
+                }">${idx + 1}. ${r}</span>`;
+            }).join('');
+        }
+
+        function updateHUD() {
+            document.getElementById('stat-name').textContent = state.playerName || '—';
+            document.getElementById('stat-age').textContent = state.age;
+            document.getElementById('stat-realm').textContent = REALMS[state.realmIndex] || 'Tối Thể';
+            document.getElementById('stat-layer').textContent = `Tầng ${state.layer}/9`;
+            document.getElementById('stat-progress-bar').style.width = `${Math.round((state.layer / 9) * 100)}%`;
+            document.getElementById('stat-element').textContent = state.elementOrSoul;
+
+            const modeLabel = state.usingOffline ? 'Thiên Đạo Mô Phỏng (Offline)' : 'Thiên Đạo (Gemini AI)';
+            document.getElementById('turn-badge').textContent = `Lượt ${state.turn} • ${modeLabel}`;
+
+            const companionTag = document.getElementById('companion-tag');
+            const companionName = document.getElementById('companion-name');
+            const companionNote = document.getElementById('companion-note');
+            if (state.mode === 'companion') {
+                companionTag.textContent = '● Bằng Hữu • Nhân Vật Chính';
+                companionName.textContent = 'Lâm Thiên Hạo';
+                companionNote.textContent = state.companionNote;
+            } else {
+                companionTag.textContent = '● Thế Giới Tự Tạo';
+                companionName.textContent = 'Chế Độ Độc Hành';
+                companionNote.textContent = state.customOpening
+                    ? `Thiết lập: ${state.customOpening.slice(0, 120)}${state.customOpening.length > 120 ? '...' : ''}`
+                    : 'Thiên Đạo tự sinh đại lục, tông môn và cơ duyên cho ngươi.';
+            }
+
+            renderRealmList();
+        }
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBanner.classList.remove('hidden');
+        }
+        function hideError() {
+            errorBanner.classList.add('hidden');
+        }
+
+        function appendStoryCard(role, text) {
+            const card = document.createElement('div');
+            card.className = 'fade-up ' + (
+                role === 'player'
+                    ? 'ml-auto max-w-xl rounded-2xl bg-gold-500/10 border border-gold-400/30 px-4 py-3 text-sm text-gold-200'
+                    : 'rounded-2xl bg-ink-900/85 border border-gold-500/15 p-5 sm:p-6 text-slate-200 leading-relaxed font-serif text-[15px] sm:text-base whitespace-pre-line'
+            );
+            card.textContent = role === 'player' ? `▸ Ngươi: ${text}` : text;
+            storyContainer.appendChild(card);
+            storyContainer.scrollTop = storyContainer.scrollHeight;
+        }
+
+        function setLoading(isLoading) {
+            state.loading = isLoading;
+            btnSendAction.disabled = isLoading;
+            customActionInput.disabled = isLoading;
+            if (isLoading) {
+                choicesContainer.innerHTML = `<div class="text-center py-3 text-xs text-gold-300/80 animate-pulse">Thiên Đạo đang suy diễn nhân quả...</div>`;
+            }
+        }
+
+        function renderChoices(choices) {
+            choicesContainer.innerHTML = '';
+            (choices || []).slice(0, 3).forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-ink-950 hover:bg-ink-850 border border-gold-500/25 hover:border-gold-400 transition flex items-center gap-3 group';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold flex items-center justify-center shrink-0 group-hover:bg-gold-500 group-hover:text-ink-950 transition">${idx + 1}</span>
+                    <span class="text-sm text-slate-200 group-hover:text-white leading-snug">${choice}</span>
+                `;
+                btn.addEventListener('click', () => handlePlayerAction(choice));
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function getApiKey() {
+            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        }
+
+        // Bộ sinh truyện Offline dự phòng khi chưa có API key hoặc lỗi mạng
+        function generateOfflineTurn(actionText) {
+            const isFirst = !actionText;
+            let story = '';
+            let choices = [];
+
+            if (isFirst) {
+                if (state.mode === 'companion') {
+                    story = state.customOpening
+                        ? `${state.customOpening}\n\nBên cạnh ngươi, Lâm Thiên Hạo khẽ nheo mắt quan sát xung quanh, giọng điềm tĩnh: "${state.playerName}, chuyện này không đơn giản. Chúng ta cẩn thận từng bước."`
+                        : `Gió sớm thổi qua sân luyện võ của Học Viện. Ở tuổi 15, ngươi (${state.playerName}) đang đứng ở cảnh giới Tối Thể Tầng 1, mồ hôi lấm tấm trên trán.\n\nLâm Thiên Hạo bước tới, đưa cho ngươi một bình nước mát, ánh mắt sáng quắc nhưng trầm ổn: "Hôm nay trưởng lão sắp kiểm tra căn cơ khóa mới. Ngươi định dốc toàn lực hay giấu bớt thực lực?"`;
+                    choices = [
+                        'Cười đáp lại Lâm Thiên Hạo, cùng hắn ra sân kiểm tra căn cơ',
+                        'Đề nghị cả hai tới tàng thư các tra cứu công pháp Tối Thể trước',
+                        'Giữ kín thực lực, âm thầm quan sát các thiên tài khác trong học viện'
+                    ];
+                } else {
+                    story = state.customOpening
+                        ? `${state.customOpening}\n\nTrời đất rộng lớn, linh khí cuộn trào. Ở tuổi 15, ngươi (${state.playerName}) chính thức đặt chân lên con đường tu tiên từ cảnh giới Tối Thể Tầng 1.`
+                        : `Tại một vùng biên cảnh linh khí loãng của đại lục xa xôi, ngươi (${state.playerName}) vừa tròn 15 tuổi và bắt đầu bước vào cảnh giới Tối Thể Tầng 1.\n\nTrước mắt ngươi là ngã ba đường: một phía là sơn môn tông môn nhỏ đang chiêu mộ đệ tử, một phía là khu rừng cổ đầy linh thảo, phía còn lại là trấn nhỏ sầm uất tin tức.`;
+                    choices = [
+                        'Tiến về sơn môn xin khảo hạch làm đệ tử ngoại môn',
+                        'Vào bìa rừng tìm kiếm linh thảo để rèn luyện thân thể',
+                        'Vào trấn nhỏ nghe ngóng tình hình các thế lực tu tiên'
+                    ];
+                }
+            } else {
+                // Tăng tiến nhẹ tu vi theo lượt để người chơi cảm nhận sự phát triển
+                if (state.turn % 2 === 0) {
+                    state.layer += 1;
+                    if (state.layer > 9) {
+                        if (state.realmIndex < REALMS.length - 1) {
+                            state.realmIndex += 1;
+                            state.layer = 1;
+                            state.age += 1;
+                            if (state.realmIndex === 1) {
+                                state.elementOrSoul = 'Đã khai mở nguyên tố (Hỏa / Lôi / Phong — tự chọn trong hành động tiếp theo)';
+                            }
+                        } else {
+                            state.layer = 9;
+                        }
+                    }
+                }
+                const realmText = `${REALMS[state.realmIndex]} Tầng ${state.layer}`;
+                story = state.mode === 'companion'
+                    ? `Ngươi quyết định: "${actionText}".\n\nHành động này mang lại cơ duyên bất ngờ, khí huyết trong người ngươi cuộn chảy mạnh mẽ hơn (hiện tại: ${realmText}). Lâm Thiên Hạo gật đầu tán thưởng, cùng ngươi phân tích tình thế trước mắt để chuẩn bị cho biến cố tiếp theo.`
+                    : `Ngươi quyết định: "${actionText}".\n\nGiữa thế giới tu tiên đầy biến động, lựa chọn của ngươi mở ra một manh mối mới. Tu vi của ngươi dần vững chắc ở ${realmText}, xung quanh bắt đầu xuất hiện những ánh mắt chú ý.`;
+                choices = [
+                    'Tranh thủ củng cố tu vi và hấp thu linh khí tại chỗ',
+                    'Tiếp tục đi sâu khám phá cơ duyên vừa lộ ra',
+                    'Lui về quan sát kỹ lưỡng, tránh rước họa vào thân'
+                ];
+            }
+
+            return { story, choices };
+        }
+
+        async function callGemini(actionText) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                throw new Error('NO_API_KEY');
+            }
+
+            const modeInstruction = state.mode === 'companion'
+                ? `Người chơi KHÔNG phải nhân vật chính mà là bạn của nhân vật chính Lâm Thiên Hạo (nghịch thiên, chín chắn, không ngu dốt). Bối cảnh ban đầu ở học viện.`
+                : `Người chơi đang ở chế độ TỰ TẠO THẾ GIỚI (độc hành, không bắt buộc có Lâm Thiên Hạo).`;
+
+            const systemPrompt = `Bạn là người dẫn truyện (Game Master) cho game Text RPG Tu Tiên tiếng Việt.
+Hệ thống 10 cảnh giới (mỗi cảnh giới 9 tầng): Tối Thể, Ngưng Khí (khai mở nguyên tố: hỏa, thủy/hàn, kim, thổ, mộc, lôi, quang, ám, phong), Thông U, Huyền Võ (ngưng tụ võ hồn), Thiên Võ, Tôn Giả, Linh Tướng (ngưng tụ võ hồn thành pháp tướng), Quy Chân, Độ Kiếp, Thánh Cảnh.
+${modeInstruction}
+Trạng thái hiện tại: Tên=${state.playerName}, Tuổi=${state.age}, Cảnh giới=${REALMS[state.realmIndex]} Tầng ${state.layer}/9, Lượt=${state.turn}.
+Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
+{"story":"đoạn truyện 2-3 đoạn ngắn hấp dẫn tiếng Việt","choices":["lựa chọn 1","lựa chọn 2","lựa chọn 3"],"realmIndex":${state.realmIndex},"layer":${state.layer},"ageDelta":0,"elementOrSoul":"giữ nguyên hoặc cập nhật nếu đột phá","companionNote":"cập nhật ngắn trạng thái Lâm Thiên Hạo nếu có"}`;
+
+            const userPrompt = actionText
+                ? `Hành động của người chơi: "${actionText}". Hãy viết diễn biến tiếp theo.`
+                : (state.customOpening
+                    ? `Hãy mở đầu câu chuyện dựa trên thiết lập của người chơi: "${state.customOpening}".`
+                    : `Hãy mở đầu câu chuyện lượt 1 một cách cuốn hút.`);
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+                    generationConfig: { temperature: 0.85, responseMimeType: 'application/json' }
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = JSON.parse(raw);
+
+            if (typeof parsed.realmIndex === 'number') {
+                state.realmIndex = Math.max(0, Math.min(REALMS.length - 1, parsed.realmIndex));
+            }
+            if (typeof parsed.layer === 'number') {
+                state.layer = Math.max(1, Math.min(9, parsed.layer));
+            }
+            if (typeof parsed.ageDelta === 'number' && parsed.ageDelta > 0) {
+                state.age += parsed.ageDelta;
+            }
+            if (parsed.elementOrSoul) state.elementOrSoul = parsed.elementOrSoul;
+            if (parsed.companionNote && state.mode === 'companion') state.companionNote = parsed.companionNote;
+
+            return {
+                story: parsed.story || 'Thiên cơ tạm thời mơ hồ...',
+                choices: Array.isArray(parsed.choices) && parsed.choices.length >= 3
+                    ? parsed.choices.slice(0, 3)
+                    : ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng']
+            };
+        }
+
+        async function handlePlayerAction(actionText) {
+            if (state.loading) return;
+            hideError();
+
+            if (actionText) {
+                appendStoryCard('player', actionText);
+                state.turn += 1;
+            }
+
+            setLoading(true);
+            let result;
+            try {
+                result = await callGemini(actionText);
+                state.usingOffline = false;
+            } catch (err) {
+                state.usingOffline = true;
+                if (err.message !== 'NO_API_KEY') {
+                    showError(`Không kết nối được Gemini AI (${err.message}). Đã tự động chuyển sang chế độ Offline (Thiên Đạo Mô Phỏng).`);
+                }
+                result = generateOfflineTurn(actionText);
+            } finally {
+                setLoading(false);
+            }
+
+            appendStoryCard('ai', result.story);
+            renderChoices(result.choices);
+            updateHUD();
+        }
+
+        // Hàm khởi động game được gọi từ Modal chọn chế độ
+        window.startGame = function (playerName, customOpening, mode) {
+            state.playerName = playerName;
+            state.mode = mode || 'companion';
+            state.customOpening = customOpening || '';
+            state.age = 15;
+            state.realmIndex = 0;
+            state.layer = 1;
+            state.elementOrSoul = 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)';
+            state.companionNote = 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.';
+            state.turn = 1;
+            state.history = [];
+            storyContainer.innerHTML = '';
+            hideError();
+
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            updateHUD();
+            handlePlayerAction('');
+        };
+
+        // Gửi hành động tự nhập
+        customActionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = customActionInput.value.trim();
+            if (!text || state.loading) return;
+            customActionInput.value = '';
+            handlePlayerAction(text);
+        });
+
+        document.getElementById('btn-close-error').addEventListener('click', hideError);
+
+        // Modal API Key
+        const settingsModal = document.getElementById('settings-modal');
+        const apiKeyInput = document.getElementById('api-key-input');
+        const apiTestStatus = document.getElementById('api-test-status');
+
+        function openSettings() {
+            apiKeyInput.value = getApiKey();
+            apiTestStatus.classList.add('hidden');
+            settingsModal.classList.remove('hidden');
+        }
+        document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+        document.getElementById('btn-open-settings-start').addEventListener('click', openSettings);
+        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        document.getElementById('btn-save-key').addEventListener('click', () => {
+            const val = apiKeyInput.value.trim();
+            if (val) localStorage.setItem(API_KEY_STORAGE, val);
+            else localStorage.removeItem(API_KEY_STORAGE);
+            apiTestStatus.textContent = val ? 'Đã lưu Gemini API Key!' : 'Đã xóa Key (chạy chế độ Offline).';
+            apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            setTimeout(() => settingsModal.classList.add('hidden'), 600);
+        });
+        document.getElementById('btn-clear-key').addEventListener('click', () => {
+            localStorage.removeItem(API_KEY_STORAGE);
+            apiKeyInput.value = '';
+            apiTestStatus.textContent = 'Đã xóa Key khỏi trình duyệt.';
+            apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
+        });
+
+        // Modal chơi lại
+        const restartModal = document.getElementById('restart-modal');
+        document.getElementById('btn-open-restart').addEventListener('click', () => restartModal.classList.remove('hidden'));
+        document.getElementById('btn-cancel-restart').addEventListener('click', () => restartModal.classList.add('hidden'));
+        document.getElementById('btn-confirm-restart').addEventListener('click', () => {
+            restartModal.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+    </script>
+
+    <!-- ==================== LOGIC MODAL CHỌN CHẾ ĐỘ & MỞ ĐẦU ==================== -->
+    <script>
+        (function () {
+            const startForm = document.getElementById('start-form');
+            const playerNameInput = document.getElementById('player-name-input');
+            const openingModal = document.getElementById('opening-choice-modal');
+
+            const modeSelectStep = document.getElementById('mode-select-step');
+            const btnModeCompanion = document.getElementById('btn-mode-companion');
+            const btnModeCustomWorld = document.getElementById('btn-mode-custom-world');
+
+            const openingSelectStep = document.getElementById('opening-select-step');
+            const openingStepTag = document.getElementById('opening-step-tag');
+            const openingStepTitle = document.getElementById('opening-step-title');
+            const openingStepDesc = document.getElementById('opening-step-desc');
+            const openingButtons = document.getElementById('opening-choice-buttons');
+            const btnOpeningRandomDesc = document.getElementById('btn-opening-random-desc');
+            const btnOpeningCustomLabel = document.getElementById('btn-opening-custom-label');
+            const btnOpeningCustomDesc = document.getElementById('btn-opening-custom-desc');
+
+            const customOpeningBox = document.getElementById('custom-opening-box');
+            const customOpeningLabel = document.getElementById('custom-opening-label');
+            const customOpeningInput = document.getElementById('custom-opening-input');
+
+            const btnRandom = document.getElementById('btn-opening-random');
+            const btnCustom = document.getElementById('btn-opening-custom');
+            const btnCustomBack = document.getElementById('btn-custom-back');
+            const btnCustomConfirm = document.getElementById('btn-custom-confirm');
+            const btnBackToMode = document.getElementById('btn-back-to-mode');
+            const btnCancel = document.getElementById('btn-opening-cancel');
+
+            let pendingPlayerName = '';
+            let selectedMode = 'companion';
+
+            function showModeSelectModal() {
+                modeSelectStep.classList.remove('hidden');
+                openingSelectStep.classList.add('hidden');
+                openingModal.classList.remove('hidden');
+            }
+
+            function showOpeningStep(mode) {
+                selectedMode = mode;
+                modeSelectStep.classList.add('hidden');
+                openingSelectStep.classList.remove('hidden');
+                openingButtons.classList.remove('hidden');
+                customOpeningBox.classList.add('hidden');
+                customOpeningInput.value = '';
+
+                if (mode === 'companion') {
+                    openingStepTag.textContent = 'Đồng Hành Cùng Lâm Thiên Hạo';
+                    openingStepTitle.textContent = 'Chọn Cách Mở Đầu';
+                    openingStepDesc.innerHTML = 'Ngươi muốn bắt đầu câu chuyện cùng <span class="text-gold-300 font-medium">Lâm Thiên Hạo</span> theo hướng nào?';
+                    btnOpeningRandomDesc.textContent = 'Bắt đầu theo kịch bản Học Viện do Thiên Đạo sắp đặt.';
+                    btnOpeningCustomLabel.textContent = '✍️ Tự viết mở đầu';
+                    btnOpeningCustomDesc.textContent = 'Tự nhập hoàn cảnh, sự kiện khởi đầu theo ý muốn.';
+                    customOpeningLabel.textContent = 'Nội dung mở đầu của ngươi';
+                    customOpeningInput.placeholder = 'Ví dụ: Ta và Lâm Thiên Hạo tình cờ nhặt được một mảnh ngọc cổ phát sáng sau giờ luyện thể ở hậu sơn Học Viện...';
+                } else {
+                    openingStepTag.textContent = 'Tự Tạo Thế Giới';
+                    openingStepTitle.textContent = 'Thiết Lập Thế Giới';
+                    openingStepDesc.textContent = 'Ngươi muốn Thiên Đạo tạo thế giới ngẫu nhiên hay tự nhập bối cảnh riêng?';
+                    btnOpeningRandomDesc.textContent = 'Thiên Đạo tự sinh đại lục, tông môn và biến cố khởi đầu.';
+                    btnOpeningCustomLabel.textContent = '✍️ Tự nhập';
+                    btnOpeningCustomDesc.textContent = 'Tự mô tả thế giới, cảnh giới, thế lực và xuất thân của ngươi.';
+                    customOpeningLabel.textContent = 'Thiết lập thế giới của ngươi';
+                    customOpeningInput.placeholder = 'Ví dụ: Cửu Châu đại lục linh khí suy tàn, ma đạo trỗi dậy, ta là đệ tử ngoại môn của một tông môn nhỏ vùng biên ải...';
+                }
+            }
+
+            function hideOpeningModal() {
+                openingModal.classList.add('hidden');
+            }
+
+            function launchGameWithOpening(customText) {
+                hideOpeningModal();
+                window.startGame(pendingPlayerName, customText || '', selectedMode);
+            }
+
+            startForm.addEventListener('submit', function (e) {
+                const name = (playerNameInput.value || '').trim();
+                if (!name) return;
+                e.preventDefault();
+                pendingPlayerName = name;
+                showModeSelectModal();
+            });
+
+            btnModeCompanion.addEventListener('click', () => showOpeningStep('companion'));
+            btnModeCustomWorld.addEventListener('click', () => showOpeningStep('custom_world'));
+            btnBackToMode.addEventListener('click', showModeSelectModal);
+            btnRandom.addEventListener('click', () => launchGameWithOpening(''));
+            btnCustom.addEventListener('click', () => {
+                openingButtons.classList.add('hidden');
+                customOpeningBox.classList.remove('hidden');
+                customOpeningInput.focus();
+            });
+            btnCustomBack.addEventListener('click', () => {
+                customOpeningBox.classList.add('hidden');
+                openingButtons.classList.remove('hidden');
+            });
+            btnCustomConfirm.addEventListener('click', () => {
+                const text = (customOpeningInput.value || '').trim();
+                if (!text) {
+                    customOpeningInput.focus();
+                    return;
+                }
+                launchGameWithOpening(text);
+            });
+            btnCancel.addEventListener('click', () => {
+                hideOpeningModal();
+                playerNameInput.focus();
+            });
+        })();
+    </script>
+</body>
+</html>
