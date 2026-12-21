@@ -1041,13 +1041,50 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             const { raw } = await callGeminiRaw(`${systemPrompt}\n\n${userPrompt}`, apiKey);
 
             // Lọc bỏ dấu ```json ... ``` nếu AI có bọc markdown
-            const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+            const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
             const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+            const candidate = jsonMatch ? jsonMatch[0] : cleaned;
             let parsed = null;
             try {
-                parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+                parsed = JSON.parse(candidate);
             } catch (_) {
-                // Nếu AI trả văn bản thường không phải JSON thì vẫn hiển thị mượt mà
+                // Dự phòng khi AI viết dấu ngoặc kép hoặc xuống dòng thật trong chuỗi JSON
+                try {
+                    const sanitized = candidate
+                        .replace(/\r?\n/g, '\\n')
+                        .replace(/,\s*([}\]])/g, '$1');
+                    parsed = JSON.parse(sanitized);
+                } catch (__) {
+                    const storyMatch = candidate.match(/"story"\s*:\s*"([\s\S]*?)"\s*,\s*"choices"\s*:/);
+                    const choicesMatch = candidate.match(/"choices"\s*:\s*\[([\s\S]*?)\]/);
+                    const realmMatch = candidate.match(/"realmIndex"\s*:\s*(\d+)/);
+                    const layerMatch = candidate.match(/"layer"\s*:\s*(\d+)/);
+                    const ageMatch = candidate.match(/"ageDelta"\s*:\s*(\d+)/);
+                    const elementMatch = candidate.match(/"elementOrSoul"\s*:\s*"([^"]*)"/);
+                    const companionMatch = candidate.match(/"companionNote"\s*:\s*"([^"]*)"/);
+
+                    if (storyMatch) {
+                        let extractedChoices = [];
+                        if (choicesMatch) {
+                            extractedChoices = Array.from(choicesMatch[1].matchAll(/"((?:\\.|[^"\\])*)"/g))
+                                .map(m => m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"').trim())
+                                .filter(Boolean);
+                        }
+                        parsed = {
+                            story: storyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').trim(),
+                            choices: extractedChoices,
+                            realmIndex: realmMatch ? Number(realmMatch[1]) : undefined,
+                            layer: layerMatch ? Number(layerMatch[1]) : undefined,
+                            ageDelta: ageMatch ? Number(ageMatch[1]) : undefined,
+                            elementOrSoul: elementMatch ? elementMatch[1] : undefined,
+                            companionNote: companionMatch ? companionMatch[1] : undefined
+                        };
+                    }
+                }
+            }
+
+            if (!parsed) {
+                // Nếu hoàn toàn không phải JSON thì hiển thị văn bản thường
                 return {
                     story: cleaned,
                     choices: ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng']
