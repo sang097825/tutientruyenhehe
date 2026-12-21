@@ -435,6 +435,9 @@
             >
             <p id="api-test-status" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" id="btn-test-key" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">
+                    Kiểm Tra Key
+                </button>
                 <button type="button" id="btn-clear-key" class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
                     Xóa Key
                 </button>
@@ -885,6 +888,7 @@
                     ];
                 }
             } else {
+                // Tăng tiến nhẹ tu vi theo lượt để người chơi cảm nhận sự phát triển
                 if (state.turn % 2 === 0) {
                     state.layer += 1;
                     if (state.layer > 9) {
@@ -914,6 +918,99 @@
             return { story, choices };
         }
 
+        async function callGeminiRaw(promptText, apiKey) {
+            const attempts = [
+                {
+                    name: 'interactions (gemini-4-hydrogen)',
+                    url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                    body: { model: 'gemini-4-hydrogen', input: promptText }
+                }
+            ];
+
+            // Tự động hỏi Google danh sách model thực tế mà API Key này đang dùng được
+            try {
+                const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                if (listRes.ok) {
+                    const listData = await listRes.json();
+                    const models = (listData.models || [])
+                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .map(m => m.name.replace(/^models\//, ''))
+                        .filter(n => n.includes('gemini') && !n.includes('embedding') && !n.includes('imagen') && !n.includes('tts'));
+
+                    // Ưu tiên các bản flash / mới nhất trước
+                    models.sort((a, b) => {
+                        const aFlash = a.includes('flash') ? 0 : 1;
+                        const bFlash = b.includes('flash') ? 0 : 1;
+                        if (aFlash !== bFlash) return aFlash - bFlash;
+                        return b.localeCompare(a);
+                    });
+
+                    for (const modelName of models.slice(0, 6)) {
+                        attempts.push({
+                            name: `generateContent (${modelName})`,
+                            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                            headers: { 'Content-Type': 'application/json' },
+                            body: { contents: [{ role: 'user', parts: [{ text: promptText }] }] }
+                        });
+                    }
+                }
+            } catch (_) {
+                // Bỏ qua nếu không lấy được danh sách model
+            }
+
+            // Dự phòng thêm cổng interactions với query key phòng trường hợp header bị chặn
+            attempts.push({
+                name: 'interactions (query fallback)',
+                url: `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(apiKey)}`,
+                headers: { 'Content-Type': 'application/json' },
+                body: { model: 'gemini-4-hydrogen', input: promptText }
+            });
+
+            const errors = [];
+            for (const att of attempts) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                try {
+                    const res = await fetch(att.url, {
+                        method: 'POST',
+                        headers: att.headers,
+                        body: JSON.stringify(att.body),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (!res.ok) {
+                        const errText = await res.text().catch(() => '');
+                        errors.push(`[${att.name}] HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+                        continue;
+                    }
+
+                    const data = await res.json();
+                    const raw =
+                        data?.outputs?.[0]?.content?.[0]?.text ||
+                        data?.outputs?.[0]?.text ||
+                        data?.output?.text ||
+                        data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+                        data?.text ||
+                        '';
+
+                    if (raw && raw.trim()) {
+                        return { raw: raw.trim(), via: att.name };
+                    }
+                    errors.push(`[${att.name}] Phản hồi rỗng hoặc sai cấu trúc JSON`);
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    errors.push(
+                        err.name === 'AbortError'
+                            ? `[${att.name}] Quá thời gian chờ (15s)`
+                            : `[${att.name}] ${err.message || 'Lỗi mạng / CORS'}`
+                    );
+                }
+            }
+            throw new Error(errors.join(' | ') || 'Không thể kết nối Gemini API');
+        }
+
         async function callGemini(actionText) {
             const apiKey = getApiKey();
             if (!apiKey) {
@@ -941,38 +1038,21 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
                     ? `Hãy mở đầu câu chuyện dựa trên thiết lập của người chơi: "${state.customOpening}".`
                     : `Hãy mở đầu câu chuyện lượt 1 một cách cuốn hút.`);
 
-            // Gọi theo chuẩn endpoint Interactions API mới của Google AI Studio
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-goog-api-key': apiKey
-                },
-                body: JSON.stringify({
-                    model: 'gemini-4-hydrogen',
-                    input: `${systemPrompt}\n\n${userPrompt}`
-                })
-            });
-
-            if (!res.ok) {
-                const errText = await res.text().catch(() => '');
-                throw new Error(`HTTP ${res.status}${errText ? ' - ' + errText.slice(0, 120) : ''}`);
-            }
-
-            const data = await res.json();
-            // Hỗ trợ bóc tách nội dung trả về từ cả chuẩn mới (interactions) lẫn chuẩn cũ
-            const raw =
-                data?.outputs?.[0]?.content?.[0]?.text ||
-                data?.outputs?.[0]?.text ||
-                data?.output?.text ||
-                data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-                data?.text ||
-                '';
+            const { raw } = await callGeminiRaw(`${systemPrompt}\n\n${userPrompt}`, apiKey);
 
             // Lọc bỏ dấu ```json ... ``` nếu AI có bọc markdown
-            const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+            const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
             const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-            const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+            let parsed = null;
+            try {
+                parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+            } catch (_) {
+                // Nếu AI trả văn bản thường không phải JSON thì vẫn hiển thị mượt mà
+                return {
+                    story: cleaned,
+                    choices: ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng']
+                };
+            }
 
             if (typeof parsed.realmIndex === 'number') {
                 state.realmIndex = Math.max(0, Math.min(REALMS.length - 1, parsed.realmIndex));
@@ -1078,6 +1158,24 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             apiTestStatus.textContent = val ? 'Đã lưu Gemini API Key!' : 'Đã xóa Key (chạy chế độ Offline).';
             apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
             setTimeout(() => settingsModal.classList.add('hidden'), 600);
+        });
+        document.getElementById('btn-test-key').addEventListener('click', async () => {
+            const val = apiKeyInput.value.trim() || getApiKey();
+            if (!val) {
+                apiTestStatus.textContent = 'Vui lòng dán API Key trước khi kiểm tra.';
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-amber-950/60 border-amber-500/40 text-amber-200';
+                return;
+            }
+            apiTestStatus.textContent = 'Đang kiểm tra kết nối tới Gemini AI...';
+            apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
+            try {
+                const { via } = await callGeminiRaw('Trả lời đúng 1 chữ: OK', val);
+                apiTestStatus.textContent = `✓ Kết nối thành công qua: ${via}`;
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            } catch (err) {
+                apiTestStatus.textContent = `✗ Lỗi kết nối: ${err.message}`;
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-rose-950/70 border-rose-500/40 text-rose-200 break-words';
+            }
         });
         document.getElementById('btn-clear-key').addEventListener('click', () => {
             localStorage.removeItem(API_KEY_STORAGE);
