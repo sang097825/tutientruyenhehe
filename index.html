@@ -35,7 +35,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         body {
@@ -62,7 +62,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .fade-up {
-            animation: fadeUp 0.35s ease-out forwards;
+            animation: fadeUp 0.3s ease-out forwards;
         }
     </style>
 </head>
@@ -78,34 +78,27 @@
                 <p class="text-xs uppercase tracking-[0.25em] text-gold-400 font-semibold">Tu Tiên Text RPG</p>
                 <h1 class="font-serif text-3xl sm:text-4xl font-bold text-gold-300">Nghịch Thiên Đồng Hành</h1>
                 <p class="text-sm text-slate-400 leading-relaxed">
-                    Khởi đầu năm <span class="text-slate-200 font-medium">15 tuổi</span> tại cảnh giới <span class="text-gold-300 font-medium">Tối Thể Tầng 1</span>. Bước lên con đường nghịch thiên cải mệnh.
+                    Khởi đầu năm <span class="text-slate-200 font-medium">15 tuổi</span> tại cảnh giới <span class="text-gold-300 font-medium">Tôi Thể Tầng 1</span>. Bước lên con đường nghịch thiên cải mệnh.
                 </p>
             </div>
 
-            <!-- Trạng thái Tài Khoản (Cloud) -->
-            <div id="auth-status-bar" class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-3.5 flex items-center justify-between gap-2 text-left">
-                <div class="min-w-0">
-                    <p id="auth-status-label" class="text-[11px] uppercase tracking-wider text-slate-400">Tài khoản đám mây</p>
-                    <p id="auth-status-email" class="text-xs font-medium text-slate-200 truncate">Chưa đăng nhập</p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="btn-open-auth" class="px-3 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-300 text-xs font-semibold transition">
-                        Đăng nhập
-                    </button>
-                    <button type="button" id="btn-logout" class="hidden px-3 py-1.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
-                        Đăng xuất
-                    </button>
-                </div>
+            <!-- Nút tiếp tục / xóa lần chơi đã lưu -->
+            <div id="saved-game-actions" class="hidden space-y-2">
+                <button
+                    type="button"
+                    id="btn-continue-saved"
+                    class="w-full py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-semibold text-sm transition"
+                >
+                    ↻ Tiếp Tục Hành Trình Đã Lưu
+                </button>
+                <button
+                    type="button"
+                    id="btn-delete-saved"
+                    class="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-medium text-xs transition"
+                >
+                    🗑 Xóa Lần Chơi Đã Lưu
+                </button>
             </div>
-
-            <!-- Nút Tiếp tục hành trình cũ (nếu có dữ liệu đã lưu trên Cloud) -->
-            <button
-                type="button"
-                id="btn-continue-cloud"
-                class="hidden w-full py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-semibold text-sm transition"
-            >
-                ↻ Tiếp Tục Hành Trình Đã Lưu
-            </button>
 
             <form id="start-form" class="space-y-4 text-left">
                 <div>
@@ -125,7 +118,7 @@
                     type="submit"
                     class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm tracking-wide hover:from-gold-400 hover:to-gold-300 transition shadow-lg shadow-gold-500/15"
                 >
-                    Tiếp Tục (Tạo Mới)
+                    Tiếp Tục
                 </button>
             </form>
 
@@ -152,9 +145,6 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="btn-save-cloud" title="Lưu tiến trình" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-emerald-300 transition text-sm">
-                        ☁
-                    </button>
                     <button type="button" id="btn-open-settings" title="Cấu hình API Key" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/20 text-slate-300 hover:text-gold-300 transition text-sm">
                         ⚙
                     </button>
@@ -163,22 +153,6 @@
                     </button>
                 </div>
             </div>
-
-            <!-- Trạng thái lưu Cloud -->
-            <p id="cloud-save-indicator" class="text-[11px] text-slate-400 -mt-2 hidden"></p>
-
-            <!-- Nút Thư cho Thiên Đạo -->
-            <button
-                type="button"
-                id="btn-open-heaven-letter"
-                class="w-full py-2.5 px-3.5 rounded-2xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-400/35 text-gold-300 text-xs font-semibold flex items-center justify-between gap-2 transition"
-            >
-                <span class="flex items-center gap-2">
-                    <span>📜</span>
-                    <span>Thư cho Thiên Đạo</span>
-                </span>
-                <span id="heaven-letter-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Đang áp dụng</span>
-            </button>
 
             <!-- Thẻ Tu Vi & Tuổi -->
             <div class="rounded-2xl bg-ink-950/90 border border-gold-500/25 p-4 space-y-3">
@@ -198,7 +172,7 @@
                         <p class="text-[11px] uppercase tracking-wider text-slate-400">Tu Vi Hiện Tại</p>
                         <span id="stat-layer" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-400/30">Tầng 1/9</span>
                     </div>
-                    <p id="stat-realm" class="font-serif text-xl font-bold text-emerald-300">Tối Thể</p>
+                    <p id="stat-realm" class="font-serif text-xl font-bold text-emerald-300">Tôi Thể</p>
                     <div class="w-full h-2 rounded-full bg-ink-800 overflow-hidden">
                         <div id="stat-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-500" style="width: 11%;"></div>
                     </div>
@@ -217,9 +191,17 @@
                 <p id="companion-note" class="text-xs text-slate-400 leading-relaxed">Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.</p>
             </div>
 
-            <!-- Danh sách 10 cảnh giới -->
-            <div class="hidden lg:block space-y-2 mt-auto pt-2">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hệ Thống Cảnh Giới (9 tầng/cảnh)</p>
+            <!-- Thẻ Bối Cảnh Đô Thị (nếu chọn Tu Tiên Đô Thị) -->
+            <div id="urban-info-card" class="hidden rounded-2xl bg-sky-950/40 border border-sky-400/25 p-4 space-y-1.5">
+                <p class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">🏙 Tu Tiên Đô Thị</p>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Thành trì nhân loại chống yêu thú bên ngoài. Có 2 loại hầm ngục/bí cảnh: <strong>Thương mại</strong> (công ty/hội võ giả quản lý, luôn mở) và <strong>Ngẫu nhiên</strong> (có tỉ lệ nhỏ yêu quái bạo động thoát ra).
+                </p>
+            </div>
+
+            <!-- Danh sách 10 cảnh giới (bấm vào xem ghi chú) -->
+            <div class="space-y-2 mt-auto pt-1">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hệ Thống Cảnh Giới (bấm để xem ghi chú)</p>
                 <div id="realm-list" class="flex flex-wrap gap-1.5"></div>
             </div>
         </aside>
@@ -227,18 +209,28 @@
         <!-- Cột phải: Nội dung truyện & Lựa chọn -->
         <main class="flex-1 flex flex-col min-h-0 bg-ink-950/40">
             <!-- Vùng hiển thị cốt truyện -->
-            <div id="story-container" class="flex-1 lg:overflow-y-auto story-scroll p-4 sm:p-6 lg:p-8 space-y-5">
-                <!-- Các lượt truyện sẽ được thêm vào đây -->
-            </div>
+            <div id="story-container" class="flex-1 lg:overflow-y-auto story-scroll p-4 sm:p-6 lg:p-8 space-y-5"></div>
 
             <!-- Thanh báo lỗi nếu có -->
             <div id="error-banner" class="hidden mx-4 sm:mx-6 mb-3 px-4 py-3 rounded-2xl bg-rose-950/90 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start justify-between gap-3">
-                <span id="error-text" class="leading-relaxed"></span>
-                <button type="button" id="btn-close-error" class="text-rose-300 hover:text-white font-bold px-1">×</button>
+                <span id="error-text" class="leading-relaxed break-words min-w-0"></span>
+                <button type="button" id="btn-close-error" class="text-rose-300 hover:text-white font-bold px-1 shrink-0">×</button>
             </div>
 
             <!-- Vùng 3 lựa chọn + ô nhập tự do -->
             <div class="shrink-0 bg-ink-900/95 border-t border-gold-500/20 p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lựa Chọn Hành Động</span>
+                    <button
+                        type="button"
+                        id="btn-undo-choice"
+                        class="hidden px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-gold-500/30 text-gold-300 text-xs font-semibold transition flex items-center gap-1.5"
+                    >
+                        <span>↩</span>
+                        <span>Quay lại chọn lại</span>
+                    </button>
+                </div>
+
                 <div id="choices-container" class="grid grid-cols-1 gap-2"></div>
 
                 <form id="custom-action-form" class="flex items-center gap-2">
@@ -260,108 +252,66 @@
         </main>
     </div>
 
-    <!-- ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
-    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="auth-modal-title" class="font-serif text-xl font-bold text-gold-300">Đăng Nhập Tài Khoản</h3>
-                <button type="button" id="btn-close-auth" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-                Đăng nhập để tự động lưu tiến trình tu luyện (Đạo danh, Tuổi, Tu vi, Lịch sử truyện) và chơi tiếp trên mọi thiết bị.
-            </p>
-            <form id="auth-form" class="space-y-3">
-                <div>
-                    <label for="auth-email-input" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
-                    <input
-                        type="email"
-                        id="auth-email-input"
-                        required
-                        placeholder="daohu@example.com"
-                        class="w-full px-4 py-2.5 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
-                    >
-                </div>
-                <div>
-                    <label for="auth-password-input" class="block text-xs font-medium text-slate-300 mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
-                    <input
-                        type="password"
-                        id="auth-password-input"
-                        required
-                        minlength="6"
-                        placeholder="••••••"
-                        class="w-full px-4 py-2.5 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
-                    >
-                </div>
-                <p id="auth-error-msg" class="hidden text-xs rounded-xl px-3 py-2 border bg-rose-950/70 border-rose-500/40 text-rose-200"></p>
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <button type="button" id="btn-toggle-auth-mode" class="text-xs text-gold-300 hover:underline">
-                        Chưa có tài khoản? Đăng ký
-                    </button>
-                    <button type="submit" id="btn-auth-submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
-                        Đăng Nhập
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== BẢNG CHỌN CHẾ ĐỘ & MỞ ĐẦU (MODAL) ==================== -->
+    <!-- ==================== MODAL CHỌN THẾ GIỚI / CHẾ ĐỘ / MỞ ĐẦU ==================== -->
     <div id="opening-choice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-5 text-center">
-            <!-- Bước 1: Chọn chế độ chơi -->
-            <div id="mode-select-step" class="space-y-5">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-5 text-center max-h-[90vh] overflow-y-auto">
+            <!-- Bước 1: Chọn Tu Tiên Phổ Thông hay Đô Thị -->
+            <div id="world-setting-step" class="space-y-5">
                 <div class="space-y-1.5">
-                    <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Khởi Đầu Hành Trình</p>
-                    <h2 class="font-serif text-2xl font-bold text-gold-300">Chọn Thế Giới Tu Tiên</h2>
+                    <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Bước 1 / 3</p>
+                    <h2 class="font-serif text-2xl font-bold text-gold-300">Chọn Bối Cảnh Tu Tiên</h2>
+                    <p class="text-sm text-slate-400">Ngươi muốn bước vào thế giới nào?</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3 text-left">
+                    <button type="button" id="btn-setting-classic" class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition space-y-1">
+                        <div class="text-gold-300 font-semibold text-sm">⛰ Tu Tiên Phổ Thông</div>
+                        <div class="text-xs text-slate-400">Đại lục cổ xưa, tông môn, học viện, bí cảnh và tranh đoạt cơ duyên truyền thống.</div>
+                    </button>
+                    <button type="button" id="btn-setting-urban" class="p-4 rounded-2xl bg-ink-950 border border-sky-400/40 hover:border-sky-300 hover:bg-ink-850 transition space-y-1">
+                        <div class="text-sky-300 font-semibold text-sm">🏙 Tu Tiên Đô Thị</div>
+                        <div class="text-xs text-slate-400">Con người dựng thành trì chống yêu thú bên ngoài; có hầm ngục thương mại luôn mở và hầm ngục ngẫu nhiên (có tỉ lệ yêu quái bạo động).</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 2: Chọn chế độ chơi -->
+            <div id="mode-select-step" class="hidden space-y-5">
+                <div class="space-y-1.5">
+                    <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Bước 2 / 3</p>
+                    <h2 class="font-serif text-2xl font-bold text-gold-300">Chọn Chế Độ Chơi</h2>
                     <p class="text-sm text-slate-400">
                         Ngươi muốn tự tạo một thế giới mới hay đồng hành cùng nhân vật chính <span class="text-gold-300 font-medium">Lâm Thiên Hạo</span>?
                     </p>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <button
-                        type="button"
-                        id="btn-mode-companion"
-                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
-                    >
+                    <button type="button" id="btn-mode-companion" class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1">
                         <div class="text-gold-300 font-semibold text-sm">🤝 Đồng hành cùng Lâm Thiên Hạo</div>
                         <div class="text-xs text-slate-400">Bước vào Học Viện cùng bằng hữu nghịch thiên.</div>
                     </button>
-                    <button
-                        type="button"
-                        id="btn-mode-custom-world"
-                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
-                    >
+                    <button type="button" id="btn-mode-custom-world" class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1">
                         <div class="text-gold-300 font-semibold text-sm">🌌 Tự tạo thế giới</div>
                         <div class="text-xs text-slate-400">Tự định hình bối cảnh và vận mệnh tu tiên riêng.</div>
                     </button>
                 </div>
+                <button type="button" id="btn-back-to-setting" class="text-xs text-gold-300/80 hover:text-gold-300 underline underline-offset-4 transition">
+                    ← Chọn lại bối cảnh (Phổ thông / Đô thị)
+                </button>
             </div>
 
-            <!-- Bước 2: Chọn ngẫu nhiên hoặc tự nhập -->
+            <!-- Bước 3: Chọn ngẫu nhiên hoặc tự nhập mở đầu -->
             <div id="opening-select-step" class="hidden space-y-5">
                 <div class="space-y-1.5">
-                    <p id="opening-step-tag" class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Khởi Đầu Hành Trình</p>
+                    <p id="opening-step-tag" class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold">Bước 3 / 3</p>
                     <h2 id="opening-step-title" class="font-serif text-2xl font-bold text-gold-300">Chọn Cách Mở Đầu</h2>
-                    <p id="opening-step-desc" class="text-sm text-slate-400">
-                        Ngươi muốn bắt đầu câu chuyện theo hướng nào?
-                    </p>
+                    <p id="opening-step-desc" class="text-sm text-slate-400">Ngươi muốn bắt đầu câu chuyện theo hướng nào?</p>
                 </div>
 
                 <div id="opening-choice-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <button
-                        type="button"
-                        id="btn-opening-random"
-                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
-                    >
+                    <button type="button" id="btn-opening-random" class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1">
                         <div class="text-gold-300 font-semibold text-sm">🎲 Ngẫu nhiên</div>
                         <div id="btn-opening-random-desc" class="text-xs text-slate-400">Bắt đầu theo kịch bản do Thiên Đạo sắp đặt.</div>
                     </button>
-                    <button
-                        type="button"
-                        id="btn-opening-custom"
-                        class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1"
-                    >
+                    <button type="button" id="btn-opening-custom" class="p-4 rounded-2xl bg-ink-950 border border-gold-500/40 hover:border-gold-400 hover:bg-ink-850 transition text-left space-y-1">
                         <div id="btn-opening-custom-label" class="text-gold-300 font-semibold text-sm">✍️ Tự viết mở đầu</div>
                         <div id="btn-opening-custom-desc" class="text-xs text-slate-400">Tự nhập hoàn cảnh, sự kiện khởi đầu theo ý muốn.</div>
                     </button>
@@ -375,45 +325,37 @@
                         id="custom-opening-input"
                         rows="4"
                         maxlength="600"
-                        placeholder="Ví dụ: Ta và Lâm Thiên Hạo tình cờ nhặt được một mảnh ngọc cổ phát sáng sau giờ luyện thể ở hậu sơn Học Viện..."
+                        placeholder="Nhập hoàn cảnh khởi đầu của ngươi..."
                         class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 transition text-sm resize-none"
                     ></textarea>
                     <div class="flex items-center justify-end gap-2 pt-1">
-                        <button
-                            type="button"
-                            id="btn-custom-back"
-                            class="px-4 py-2 rounded-xl bg-ink-800 text-slate-300 hover:bg-ink-700 text-sm font-medium transition"
-                        >
-                            Quay lại
-                        </button>
-                        <button
-                            type="button"
-                            id="btn-custom-confirm"
-                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm hover:from-gold-400 hover:to-gold-300 transition shadow"
-                        >
-                            Bắt Đầu Tu Luyện
-                        </button>
+                        <button type="button" id="btn-custom-back" class="px-4 py-2 rounded-xl bg-ink-800 text-slate-300 hover:bg-ink-700 text-sm font-medium transition">Quay lại</button>
+                        <button type="button" id="btn-custom-confirm" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 font-bold text-sm hover:from-gold-400 hover:to-gold-300 transition shadow">Bắt Đầu Tu Luyện</button>
                     </div>
                 </div>
 
-                <div>
-                    <button
-                        type="button"
-                        id="btn-back-to-mode"
-                        class="text-xs text-gold-300/80 hover:text-gold-300 underline underline-offset-4 transition"
-                    >
-                        ← Chọn lại chế độ chơi
-                    </button>
-                </div>
+                <button type="button" id="btn-back-to-mode" class="text-xs text-gold-300/80 hover:text-gold-300 underline underline-offset-4 transition">
+                    ← Chọn lại chế độ chơi
+                </button>
             </div>
 
-            <button
-                type="button"
-                id="btn-opening-cancel"
-                class="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4 transition"
-            >
+            <button type="button" id="btn-opening-cancel" class="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4 transition">
                 Hủy / Đổi lại tên
             </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GHI CHÚ CẢNH GIỚI ==================== -->
+    <div id="realm-note-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="realm-note-title" class="font-serif text-xl font-bold text-gold-300">Cảnh Giới</h3>
+                <button type="button" id="btn-close-realm-note" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+            <p id="realm-note-body" class="text-sm text-slate-200 leading-relaxed"></p>
+            <div class="flex justify-end">
+                <button type="button" id="btn-ok-realm-note" class="px-4 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/40 text-gold-300 text-xs font-semibold transition">Đóng</button>
+            </div>
         </div>
     </div>
 
@@ -425,17 +367,17 @@
                 <button type="button" id="btn-close-settings" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-                Nhập Gemini API Key để bật chế độ kể truyện AI trực tuyến. Key được lưu cục bộ trên trình duyệt (<code class="text-gold-300">localStorage</code>). Nếu bỏ trống hoặc gặp lỗi mạng khi mở <code class="text-gold-300">file://</code>, game tự động chạy chế độ <strong class="text-slate-200">Kể chuyện Offline (Thiên Đạo Mô Phỏng)</strong>.
+                Nhập Gemini API Key (dạng <code class="text-gold-300">AQ...</code> hoặc <code class="text-gold-300">AIzaSy...</code>) để bật chế độ kể truyện AI trực tuyến. Nếu bỏ trống hoặc gặp lỗi mạng, game tự động chạy chế độ <strong class="text-slate-200">Offline (Thiên Đạo Mô Phỏng)</strong>.
             </p>
             <input
                 type="password"
                 id="api-key-input"
-                placeholder="AIzaSy..."
+                placeholder="Dán Gemini API Key..."
                 class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
             >
-            <p id="api-test-status" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+            <p id="api-test-status" class="hidden text-xs rounded-xl px-3 py-2 border break-words leading-relaxed"></p>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-                <button type="button" id="btn-test-key" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">
+                <button type="button" id="btn-test-key" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
                     Kiểm Tra Key
                 </button>
                 <button type="button" id="btn-clear-key" class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
@@ -448,44 +390,6 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL THƯ CHO THIÊN ĐẠO ==================== -->
-    <div id="heaven-letter-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-md bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-serif text-xl font-bold text-gold-300">📜 Thư cho Thiên Đạo</h3>
-                <button type="button" id="btn-close-heaven-letter" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-                Gửi lời dặn để Thiên Đạo (Gemini) điều chỉnh nhịp độ cốt truyện, tốc độ tăng tu vi, văn phong hoặc cách xây dựng nhân vật. Lời dặn này sẽ được áp dụng cho <strong class="text-slate-200">mọi lượt chơi tiếp theo</strong> và tự động lưu lên đám mây.
-            </p>
-            <div class="space-y-1.5">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">Gợi ý nhanh (bấm để thêm):</p>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Tu vi tăng chậm lại, mỗi lần đột phá phải có tích lũy và khảo nghiệm rõ ràng.">Tu vi tăng chậm lại</button>
-                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Tuyến truyện phát triển từ tốn, miêu tả chi tiết bối cảnh và tâm lý nhân vật.">Nhịp truyện chậm & chi tiết</button>
-                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Thêm nhiều tình tiết đời thường ở học viện và đối thoại hài hước tự nhiên.">Thêm đời thường / hài hước</button>
-                    <button type="button" class="heaven-tag px-2.5 py-1 rounded-full bg-ink-950 hover:bg-gold-500/15 border border-gold-500/25 text-[11px] text-gold-300 transition" data-text="Đừng cho nhân vật chính quá bá đạo, để thất bại hoặc gặp khó khăn hợp lý.">Không buff quá đà</button>
-                </div>
-            </div>
-            <textarea
-                id="heaven-letter-input"
-                rows="4"
-                maxlength="600"
-                placeholder="Ví dụ: Hãy để tu vi tăng thật chậm, tập trung vào việc rèn luyện cơ bản ở Tối Thể và tình bạn với Lâm Thiên Hạo..."
-                class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm resize-none"
-            ></textarea>
-            <p id="heaven-letter-status" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-                <button type="button" id="btn-clear-heaven-letter" class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs font-medium transition">
-                    Xóa Thư
-                </button>
-                <button type="button" id="btn-save-heaven-letter" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
-                    Gửi Thiên Đạo
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== MODAL XÁC NHẬN CHƠI LẠI ==================== -->
     <div id="restart-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full max-w-sm bg-ink-900 rounded-3xl gold-border p-6 space-y-4 text-center">
@@ -493,253 +397,119 @@
             <p class="text-sm text-slate-400">Ngươi chắc chắn muốn quay về màn hình bắt đầu?</p>
             <div class="flex items-center justify-center gap-3 pt-1">
                 <button type="button" id="btn-cancel-restart" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-200 text-sm font-medium transition">Hủy</button>
-                <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Về Trang Đầu</button>
+                <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Chơi Lại</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== FIREBASE CLOUD SYNC (MODULE) ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDiYYydB72b8P_wwQYHM3wrFrfveHPxMco",
-            authDomain: "tutientruyenhehe.firebaseapp.com",
-            projectId: "tutientruyenhehe",
-            storageBucket: "tutientruyenhehe.firebasestorage.app",
-            messagingSenderId: "1006015328177",
-            appId: "1:1006015328177:web:a054c821488d11d5e35790",
-            measurementId: "G-3J92RSHSZ6"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const appId = 'tutientruyenhehe';
-
-        let currentUser = null;
-        let cachedCloudSave = null;
-        let isRegisterMode = false;
-
-        // Elements
-        const authStatusLabel = document.getElementById('auth-status-label');
-        const authStatusEmail = document.getElementById('auth-status-email');
-        const btnOpenAuth = document.getElementById('btn-open-auth');
-        const btnLogout = document.getElementById('btn-logout');
-        const btnContinueCloud = document.getElementById('btn-continue-cloud');
-        const cloudSaveIndicator = document.getElementById('cloud-save-indicator');
-
-        const authModal = document.getElementById('auth-modal');
-        const authModalTitle = document.getElementById('auth-modal-title');
-        const authForm = document.getElementById('auth-form');
-        const authEmailInput = document.getElementById('auth-email-input');
-        const authPasswordInput = document.getElementById('auth-password-input');
-        const authErrorMsg = document.getElementById('auth-error-msg');
-        const btnToggleAuthMode = document.getElementById('btn-toggle-auth-mode');
-        const btnAuthSubmit = document.getElementById('btn-auth-submit');
-
-        function setSaveIndicator(text, colorClass = 'text-slate-400') {
-            cloudSaveIndicator.textContent = text;
-            cloudSaveIndicator.className = `text-[11px] -mt-2 ${colorClass}`;
-            cloudSaveIndicator.classList.remove('hidden');
-        }
-
-        function getSaveDocRef(uid) {
-            return doc(db, 'artifacts', appId, 'users', uid, 'saves', 'current');
-        }
-
-        async function loadCloudSave(uid) {
-            try {
-                const snap = await getDoc(getSaveDocRef(uid));
-                if (snap.exists()) {
-                    cachedCloudSave = snap.data();
-                    btnContinueCloud.textContent = `↻ Tiếp Tục: ${cachedCloudSave.playerName} (${cachedCloudSave.realmName || 'Tối Thể'} Tầng ${cachedCloudSave.layer || 1})`;
-                    btnContinueCloud.classList.remove('hidden');
-                } else {
-                    cachedCloudSave = null;
-                    btnContinueCloud.classList.add('hidden');
-                }
-            } catch (err) {
-                console.warn('Không tải được save từ Firestore:', err);
-                cachedCloudSave = null;
-                btnContinueCloud.classList.add('hidden');
-            }
-        }
-
-        // Gắn hàm lưu lên window để logic game gọi sau mỗi lượt
-        window.saveGameToCloud = async function (payload) {
-            if (!currentUser) return;
-            setSaveIndicator('Đang lưu lên đám mây...', 'text-gold-300/80');
-            try {
-                await setDoc(getSaveDocRef(currentUser.uid), {
-                    ...payload,
-                    updatedAt: Date.now()
-                });
-                cachedCloudSave = payload;
-                setSaveIndicator('✓ Đã lưu tiến trình trên đám mây', 'text-emerald-400');
-            } catch (err) {
-                console.warn('Lưu thất bại:', err);
-                setSaveIndicator('⚠ Lưu thất bại (kiểm tra Firestore)', 'text-rose-400');
-            }
-        };
-
-        // Lắng nghe trạng thái đăng nhập
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            if (user) {
-                authStatusLabel.textContent = 'Đã đăng nhập';
-                authStatusEmail.textContent = user.email || user.uid;
-                btnOpenAuth.classList.add('hidden');
-                btnLogout.classList.remove('hidden');
-                await loadCloudSave(user.uid);
-            } else {
-                authStatusLabel.textContent = 'Tài khoản đám mây';
-                authStatusEmail.textContent = 'Chưa đăng nhập (chỉ lưu tạm)';
-                btnOpenAuth.classList.remove('hidden');
-                btnLogout.classList.add('hidden');
-                btnContinueCloud.classList.add('hidden');
-                cachedCloudSave = null;
-                cloudSaveIndicator.classList.add('hidden');
-            }
-        });
-
-        // Mở / đóng modal đăng nhập
-        btnOpenAuth.addEventListener('click', () => {
-            authErrorMsg.classList.add('hidden');
-            authModal.classList.remove('hidden');
-        });
-        document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
-
-        btnToggleAuthMode.addEventListener('click', () => {
-            isRegisterMode = !isRegisterMode;
-            authModalTitle.textContent = isRegisterMode ? 'Đăng Ký Tài Khoản Mới' : 'Đăng Nhập Tài Khoản';
-            btnAuthSubmit.textContent = isRegisterMode ? 'Đăng Ký' : 'Đăng Nhập';
-            btnToggleAuthMode.textContent = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
-            authErrorMsg.classList.add('hidden');
-        });
-
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = authEmailInput.value.trim();
-            const password = authPasswordInput.value;
-            authErrorMsg.classList.add('hidden');
-            btnAuthSubmit.disabled = true;
-
-            try {
-                if (isRegisterMode) {
-                    await createUserWithEmailAndPassword(auth, email, password);
-                } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                }
-                authModal.classList.add('hidden');
-                authPasswordInput.value = '';
-            } catch (err) {
-                authErrorMsg.textContent = `Lỗi: ${err.code || err.message}`;
-                authErrorMsg.classList.remove('hidden');
-            } finally {
-                btnAuthSubmit.disabled = false;
-            }
-        });
-
-        btnLogout.addEventListener('click', async () => {
-            await signOut(auth);
-        });
-
-        btnContinueCloud.addEventListener('click', () => {
-            if (cachedCloudSave && typeof window.resumeSavedGame === 'function') {
-                window.resumeSavedGame(cachedCloudSave);
-            }
-        });
-
-        document.getElementById('btn-save-cloud').addEventListener('click', () => {
-            if (!currentUser) {
-                authModal.classList.remove('hidden');
-                return;
-            }
-            if (typeof window.triggerManualCloudSave === 'function') {
-                window.triggerManualCloudSave();
-            }
-        });
-    </script>
-
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
         const REALMS = [
-            'Tối Thể', 'Ngưng Khí', 'Thông U', 'Huyền Võ', 'Thiên Võ',
+            'Tôi Thể', 'Ngưng Khí', 'Thông U', 'Huyền Võ', 'Thiên Võ',
             'Tôn Giả', 'Linh Tướng', 'Quy Chân', 'Độ Kiếp', 'Thánh Cảnh'
         ];
+
+        const REALM_NOTES = {
+            'Tôi Thể': 'Rèn giũa gân cốt, tẩy tạp chất để nhục thân chịu được linh khí.',
+            'Ngưng Khí': 'Hấp thụ linh khí vào đan điền và thức tỉnh nguyên tố tự nhiên (hoả, mộc, thuỷ, hàn, kim, thổ, phong, lôi, ám, quang).',
+            'Thông U': 'Đả thông kinh mạch ẩn, mở rộng thần thức, hòa quyện nguyên tố với khí huyết.',
+            'Huyền Võ': 'Chân khí biến chất, thức tỉnh Võ Hồn bản mệnh.',
+            'Thiên Võ': 'Mượn thiên địa chi lực cường hóa Võ Hồn, bắt đầu ngự không phi hành.',
+            'Tôn Giả': 'Chạm tới quy tắc sơ cấp của nguyên tố, tỏa uy áp trấn áp kẻ dưới cấp.',
+            'Linh Tướng': 'Đúc Võ Hồn thành Linh Tướng có linh trí, có thể tách rời tác chiến hoặc hợp thể.',
+            'Quy Chân': 'Thu liễm khí tức về bản nguyên thuần khiết, tinh - khí - thần và Linh Tướng hợp nhất.',
+            'Độ Kiếp': 'Vượt qua Thiên Kiếp (lôi, tâm ma, nguyên tố) để rũ bỏ phàm cốt.',
+            'Thánh Cảnh': 'Thành tựu Thánh Thể bất hủ, nắm giữ trọn vẹn pháp tắc thiên địa.'
+        };
+
+        const URBAN_SETTING_NOTE = `Bối cảnh TU TIÊN ĐÔ THỊ: Con người đã xây dựng thành trì kiên cố trước yêu thú bên ngoài. Khác với tu tiên thông thường, thế giới có các hầm ngục, bí cảnh cho võ giả vào săn quái gồm 2 loại:
+1) Hầm ngục/bí cảnh thương mại: do các công ty, hội võ giả quản lý và luôn mở cửa.
+2) Hầm ngục/bí cảnh xuất hiện ngẫu nhiên ở một thời điểm bất kỳ (có tỉ lệ nhỏ yêu quái trong hầm ngục bạo động tràn ra ngoài).`;
+
         const API_KEY_STORAGE = 'TU_TIEN_GEMINI_API_KEY';
 
         const state = {
             playerName: '',
+            worldSetting: 'classic', // 'classic' | 'urban'
             mode: 'companion', // 'companion' | 'custom_world'
             customOpening: '',
-            heavenLetter: '', // Góp ý / lời dặn gửi Thiên Đạo (Gemini)
             age: 15,
             realmIndex: 0,
             layer: 1,
             elementOrSoul: 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)',
             companionNote: 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.',
             turn: 1,
-            storyLog: [], // [{role, text}]
+            storyLog: [],
             lastChoices: [],
+            undoStack: [],
             loading: false,
             usingOffline: false
         };
 
-        // Elements
+        // DOM Elements
         const startScreen = document.getElementById('start-screen');
         const gameScreen = document.getElementById('game-screen');
         const storyContainer = document.getElementById('story-container');
         const choicesContainer = document.getElementById('choices-container');
+        const btnUndoChoice = document.getElementById('btn-undo-choice');
         const customActionForm = document.getElementById('custom-action-form');
         const customActionInput = document.getElementById('custom-action-input');
         const btnSendAction = document.getElementById('btn-send-action');
         const errorBanner = document.getElementById('error-banner');
         const errorText = document.getElementById('error-text');
         const realmListEl = document.getElementById('realm-list');
+        const urbanInfoCard = document.getElementById('urban-info-card');
+
+        const savedGameActions = document.getElementById('saved-game-actions');
+        const btnContinueSaved = document.getElementById('btn-continue-saved');
+        const btnDeleteSaved = document.getElementById('btn-delete-saved');
+
+        const realmNoteModal = document.getElementById('realm-note-modal');
+        const realmNoteTitle = document.getElementById('realm-note-title');
+        const realmNoteBody = document.getElementById('realm-note-body');
+
+        function openRealmNote(idx) {
+            const name = REALMS[idx] || '';
+            realmNoteTitle.textContent = `${idx + 1}. ${name}`;
+            realmNoteBody.textContent = REALM_NOTES[name] || '';
+            realmNoteModal.classList.remove('hidden');
+        }
+        document.getElementById('btn-close-realm-note').addEventListener('click', () => realmNoteModal.classList.add('hidden'));
+        document.getElementById('btn-ok-realm-note').addEventListener('click', () => realmNoteModal.classList.add('hidden'));
 
         function renderRealmList() {
-            realmListEl.innerHTML = REALMS.map((r, idx) => {
+            realmListEl.innerHTML = '';
+            REALMS.forEach((r, idx) => {
                 const active = idx === state.realmIndex;
-                return `<span class="text-[11px] px-2 py-1 rounded-lg border ${
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-[11px] px-2 py-1 rounded-lg border transition cursor-pointer ${
                     active
                         ? 'bg-gold-500/20 border-gold-400 text-gold-300 font-semibold'
                         : idx < state.realmIndex
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : 'bg-ink-950 border-gold-500/15 text-slate-400'
-                }">${idx + 1}. ${r}</span>`;
-            }).join('');
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:border-emerald-300'
+                        : 'bg-ink-950 border-gold-500/15 text-slate-400 hover:border-gold-400/50 hover:text-slate-200'
+                }`;
+                btn.textContent = `${idx + 1}. ${r}`;
+                btn.addEventListener('click', () => openRealmNote(idx));
+                realmListEl.appendChild(btn);
+            });
         }
 
         function updateHUD() {
             document.getElementById('stat-name').textContent = state.playerName || '—';
             document.getElementById('stat-age').textContent = state.age;
-            document.getElementById('stat-realm').textContent = REALMS[state.realmIndex] || 'Tối Thể';
+            document.getElementById('stat-realm').textContent = REALMS[state.realmIndex] || 'Tôi Thể';
             document.getElementById('stat-layer').textContent = `Tầng ${state.layer}/9`;
             document.getElementById('stat-progress-bar').style.width = `${Math.round((state.layer / 9) * 100)}%`;
             document.getElementById('stat-element').textContent = state.elementOrSoul;
 
-            const heavenBadge = document.getElementById('heaven-letter-badge');
-            if (heavenBadge) {
-                heavenBadge.classList.toggle('hidden', !state.heavenLetter.trim());
-            }
+            const modeLabel = state.usingOffline ? 'Offline (Mô Phỏng)' : 'Gemini AI';
+            const settingLabel = state.worldSetting === 'urban' ? 'Đô Thị' : 'Phổ Thông';
+            document.getElementById('turn-badge').textContent = `Lượt ${state.turn} • ${settingLabel} • ${modeLabel}`;
 
-            const modeLabel = state.usingOffline ? 'Thiên Đạo Mô Phỏng (Offline)' : 'Thiên Đạo (Gemini AI)';
-            document.getElementById('turn-badge').textContent = `Lượt ${state.turn} • ${modeLabel}`;
+            urbanInfoCard.classList.toggle('hidden', state.worldSetting !== 'urban');
+            btnUndoChoice.classList.toggle('hidden', state.undoStack.length === 0 || state.loading);
 
             const companionTag = document.getElementById('companion-tag');
             const companionName = document.getElementById('companion-name');
@@ -753,7 +523,7 @@
                 companionName.textContent = 'Chế Độ Độc Hành';
                 companionNote.textContent = state.customOpening
                     ? `Thiết lập: ${state.customOpening.slice(0, 120)}${state.customOpening.length > 120 ? '...' : ''}`
-                    : 'Thiên Đạo tự sinh đại lục, tông môn và cơ duyên cho ngươi.';
+                    : 'Thiên Đạo tự sinh thế giới và cơ duyên cho ngươi.';
             }
 
             renderRealmList();
@@ -767,10 +537,9 @@
             errorBanner.classList.add('hidden');
         }
 
-        function appendStoryCard(role, text, saveToLog = true) {
-            if (saveToLog) {
+        function appendStoryCard(role, text, shouldLog = true) {
+            if (shouldLog) {
                 state.storyLog.push({ role, text });
-                if (state.storyLog.length > 60) state.storyLog.shift();
             }
             const card = document.createElement('div');
             card.className = 'fade-up ' + (
@@ -787,6 +556,7 @@
             state.loading = isLoading;
             btnSendAction.disabled = isLoading;
             customActionInput.disabled = isLoading;
+            btnUndoChoice.classList.toggle('hidden', isLoading || state.undoStack.length === 0);
             if (isLoading) {
                 choicesContainer.innerHTML = `<div class="text-center py-3 text-xs text-gold-300/80 animate-pulse">Thiên Đạo đang suy diễn nhân quả...</div>`;
             }
@@ -801,94 +571,113 @@
                 btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-ink-950 hover:bg-ink-850 border border-gold-500/25 hover:border-gold-400 transition flex items-center gap-3 group';
                 btn.innerHTML = `
                     <span class="w-7 h-7 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold flex items-center justify-center shrink-0 group-hover:bg-gold-500 group-hover:text-ink-950 transition">${idx + 1}</span>
-                    <span class="text-sm text-slate-200 group-hover:text-white leading-snug">${choice}</span>
+                    <span class="text-sm text-slate-200 group-hover:text-white leading-snug"></span>
                 `;
+                btn.querySelector('span:last-child').textContent = choice;
                 btn.addEventListener('click', () => handlePlayerAction(choice));
                 choicesContainer.appendChild(btn);
             });
         }
 
-        function buildSavePayload() {
+        function getApiKey() {
+            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        }
+
+        // Lưu & xóa bản lưu tạm trên trình duyệt (in-memory + hỗ trợ mở rộng Firebase)
+        let lastSavedSnapshot = null;
+        function updateSavedBanner() {
+            if (lastSavedSnapshot) {
+                btnContinueSaved.textContent = `↻ Tiếp Tục: ${lastSavedSnapshot.playerName} (${REALMS[lastSavedSnapshot.realmIndex] || 'Tôi Thể'} Tầng ${lastSavedSnapshot.layer})`;
+                savedGameActions.classList.remove('hidden');
+            } else {
+                savedGameActions.classList.add('hidden');
+            }
+        }
+        btnContinueSaved.addEventListener('click', () => {
+            if (!lastSavedSnapshot) return;
+            Object.assign(state, JSON.parse(JSON.stringify(lastSavedSnapshot)));
+            storyContainer.innerHTML = '';
+            state.storyLog.forEach(entry => appendStoryCard(entry.role, entry.text, false));
+            renderChoices(state.lastChoices);
+            hideError();
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            updateHUD();
+        });
+        btnDeleteSaved.addEventListener('click', () => {
+            lastSavedSnapshot = null;
+            updateSavedBanner();
+        });
+
+        function createUndoSnapshot() {
             return {
-                playerName: state.playerName,
-                mode: state.mode,
-                customOpening: state.customOpening,
-                heavenLetter: state.heavenLetter,
                 age: state.age,
                 realmIndex: state.realmIndex,
-                realmName: REALMS[state.realmIndex] || 'Tối Thể',
                 layer: state.layer,
                 elementOrSoul: state.elementOrSoul,
                 companionNote: state.companionNote,
                 turn: state.turn,
-                storyLog: state.storyLog.slice(-40),
-                lastChoices: state.lastChoices
+                storyLog: state.storyLog.map(item => ({ ...item })),
+                lastChoices: [...state.lastChoices]
             };
         }
 
-        window.triggerManualCloudSave = function () {
-            if (typeof window.saveGameToCloud === 'function') {
-                window.saveGameToCloud(buildSavePayload());
-            }
-        };
-
-        window.resumeSavedGame = function (saved) {
-            state.playerName = saved.playerName || 'Đạo Hữu';
-            state.mode = saved.mode || 'companion';
-            state.customOpening = saved.customOpening || '';
-            state.heavenLetter = saved.heavenLetter || '';
-            state.age = saved.age || 15;
-            state.realmIndex = typeof saved.realmIndex === 'number' ? saved.realmIndex : 0;
-            state.layer = saved.layer || 1;
-            state.elementOrSoul = saved.elementOrSoul || 'Chưa khai mở (Đạt Ngưng Khí để khai mở nguyên tố)';
-            state.companionNote = saved.companionNote || 'Bằng hữu cùng học viện, thiên phú nghịch thiên, tâm tính trầm ổn.';
-            state.turn = saved.turn || 1;
-            state.storyLog = Array.isArray(saved.storyLog) ? saved.storyLog : [];
-            state.lastChoices = Array.isArray(saved.lastChoices) && saved.lastChoices.length >= 3
-                ? saved.lastChoices
-                : ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng'];
+        function undoLastChoice() {
+            if (state.loading || state.undoStack.length === 0) return;
+            const prev = state.undoStack.pop();
+            state.age = prev.age;
+            state.realmIndex = prev.realmIndex;
+            state.layer = prev.layer;
+            state.elementOrSoul = prev.elementOrSoul;
+            state.companionNote = prev.companionNote;
+            state.turn = prev.turn;
+            state.storyLog = prev.storyLog;
+            state.lastChoices = prev.lastChoices;
 
             storyContainer.innerHTML = '';
             state.storyLog.forEach(entry => appendStoryCard(entry.role, entry.text, false));
             renderChoices(state.lastChoices);
             hideError();
-
-            startScreen.classList.add('hidden');
-            gameScreen.classList.remove('hidden');
             updateHUD();
-        };
-
-        function getApiKey() {
-            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
         }
+        btnUndoChoice.addEventListener('click', undoLastChoice);
 
+        // Bộ sinh truyện Offline dự phòng
         function generateOfflineTurn(actionText) {
             const isFirst = !actionText;
             let story = '';
             let choices = [];
 
             if (isFirst) {
-                if (state.mode === 'companion') {
+                if (state.worldSetting === 'urban') {
+                    story = state.customOpening
+                        ? `${state.customOpening}\n\nBên ngoài tường thành cao ngất, tiếng yêu thú gầm rú vang vọng. Ở tuổi 15, ngươi (${state.playerName}) đang ở cảnh giới Tôi Thể Tầng 1.`
+                        : `Đèn neon chiếu sáng đại lộ của Thành Trì Số 7. Ngoài kia tường thành kiên cố là hoang dã đầy rẫy yêu thú. Ở tuổi 15, ngươi (${state.playerName}) vừa đạt Tôi Thể Tầng 1.\n\nTrên bảng thông báo của Hội Võ Giả đang hiện hai tin lớn: một hầm ngục thương mại cấp thấp vừa giảm giá vé vào cổng, và có cảnh báo dao động linh khí nghi là hầm ngục ngẫu nhiên sắp mở ở ngoại ô.`;
+                    choices = [
+                        'Đăng ký vào hầm ngục thương mại luyện tập săn quái',
+                        'Đến gần khu vực ngoại ô quan sát hầm ngục ngẫu nhiên',
+                        'Tìm hiểu thông tin cùng các võ giả trong Hội'
+                    ];
+                } else if (state.mode === 'companion') {
                     story = state.customOpening
                         ? `${state.customOpening}\n\nBên cạnh ngươi, Lâm Thiên Hạo khẽ nheo mắt quan sát xung quanh, giọng điềm tĩnh: "${state.playerName}, chuyện này không đơn giản. Chúng ta cẩn thận từng bước."`
-                        : `Gió sớm thổi qua sân luyện võ của Học Viện. Ở tuổi 15, ngươi (${state.playerName}) đang đứng ở cảnh giới Tối Thể Tầng 1, mồ hôi lấm tấm trên trán.\n\nLâm Thiên Hạo bước tới, đưa cho ngươi một bình nước mát, ánh mắt sáng quắc nhưng trầm ổn: "Hôm nay trưởng lão sắp kiểm tra căn cơ khóa mới. Ngươi định dốc toàn lực hay giấu bớt thực lực?"`;
+                        : `Gió sớm thổi qua sân luyện võ của Học Viện. Ở tuổi 15, ngươi (${state.playerName}) đang đứng ở cảnh giới Tôi Thể Tầng 1.\n\nLâm Thiên Hạo bước tới, ánh mắt sáng quắc nhưng trầm ổn: "Hôm nay trưởng lão sắp kiểm tra căn cơ khóa mới. Ngươi định dốc toàn lực hay giấu bớt thực lực?"`;
                     choices = [
                         'Cười đáp lại Lâm Thiên Hạo, cùng hắn ra sân kiểm tra căn cơ',
-                        'Đề nghị cả hai tới tàng thư các tra cứu công pháp Tối Thể trước',
-                        'Giữ kín thực lực, âm thầm quan sát các thiên tài khác trong học viện'
+                        'Đề nghị cả hai tới tàng thư các tra cứu công pháp Tôi Thể trước',
+                        'Giữ kín thực lực, âm thầm quan sát các thiên tài khác'
                     ];
                 } else {
                     story = state.customOpening
-                        ? `${state.customOpening}\n\nTrời đất rộng lớn, linh khí cuộn trào. Ở tuổi 15, ngươi (${state.playerName}) chính thức đặt chân lên con đường tu tiên từ cảnh giới Tối Thể Tầng 1.`
-                        : `Tại một vùng biên cảnh linh khí loãng của đại lục xa xôi, ngươi (${state.playerName}) vừa tròn 15 tuổi và bắt đầu bước vào cảnh giới Tối Thể Tầng 1.\n\nTrước mắt ngươi là ngã ba đường: một phía là sơn môn tông môn nhỏ đang chiêu mộ đệ tử, một phía là khu rừng cổ đầy linh thảo, phía còn lại là trấn nhỏ sầm uất tin tức.`;
+                        ? `${state.customOpening}\n\nỞ tuổi 15, ngươi (${state.playerName}) chính thức đặt chân lên con đường tu tiên từ cảnh giới Tôi Thể Tầng 1.`
+                        : `Tại một vùng biên cảnh linh khí loãng, ngươi (${state.playerName}) vừa tròn 15 tuổi và đạt Tôi Thể Tầng 1. Trước mắt ngươi là sơn môn tông môn nhỏ, khu rừng cổ đầy linh thảo, và trấn nhỏ sầm uất.`;
                     choices = [
                         'Tiến về sơn môn xin khảo hạch làm đệ tử ngoại môn',
                         'Vào bìa rừng tìm kiếm linh thảo để rèn luyện thân thể',
-                        'Vào trấn nhỏ nghe ngóng tình hình các thế lực tu tiên'
+                        'Vào trấn nhỏ nghe ngóng tin tức các thế lực tu tiên'
                     ];
                 }
             } else {
-                // Tăng tiến nhẹ tu vi theo lượt để người chơi cảm nhận sự phát triển
                 if (state.turn % 2 === 0) {
                     state.layer += 1;
                     if (state.layer > 9) {
@@ -905,9 +694,7 @@
                     }
                 }
                 const realmText = `${REALMS[state.realmIndex]} Tầng ${state.layer}`;
-                story = state.mode === 'companion'
-                    ? `Ngươi quyết định: "${actionText}".\n\nHành động này mang lại cơ duyên bất ngờ, khí huyết trong người ngươi cuộn chảy mạnh mẽ hơn (hiện tại: ${realmText}). Lâm Thiên Hạo gật đầu tán thưởng, cùng ngươi phân tích tình thế trước mắt để chuẩn bị cho biến cố tiếp theo.`
-                    : `Ngươi quyết định: "${actionText}".\n\nGiữa thế giới tu tiên đầy biến động, lựa chọn của ngươi mở ra một manh mối mới. Tu vi của ngươi dần vững chắc ở ${realmText}, xung quanh bắt đầu xuất hiện những ánh mắt chú ý.`;
+                story = `Ngươi quyết định: "${actionText}".\n\nHành động này mang lại cơ duyên bất ngờ, khí huyết trong người ngươi cuộn chảy mạnh mẽ hơn (hiện tại: ${realmText}). Tình thế trước mắt bắt đầu chuyển biến.`;
                 choices = [
                     'Tranh thủ củng cố tu vi và hấp thu linh khí tại chỗ',
                     'Tiếp tục đi sâu khám phá cơ duyên vừa lộ ra',
@@ -918,178 +705,156 @@
             return { story, choices };
         }
 
-        async function callGeminiRaw(promptText, apiKey) {
-            const attempts = [
-                {
-                    name: 'interactions (gemini-4-hydrogen)',
-                    url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                    body: { model: 'gemini-4-hydrogen', input: promptText }
-                }
-            ];
+        // Bóc tách JSON thông minh chống lộ {"story":...}
+        function parseAIResponseText(rawText) {
+            let text = (rawText || '').trim();
+            text = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
 
-            // Tự động hỏi Google danh sách model thực tế mà API Key này đang dùng được
             try {
-                const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                const start = text.indexOf('{');
+                const end = text.lastIndexOf('}');
+                if (start !== -1 && end > start) {
+                    return JSON.parse(text.slice(start, end + 1));
+                }
+            } catch (_) {
+                // Fallback bằng regex nếu AI lỡ viết ngoặc kép chưa escape
+            }
+
+            const storyMatch = text.match(/"story"\s*:\s*"([\s\S]*?)"\s*,\s*"choices"/);
+            const choicesMatch = text.match(/"choices"\s*:\s*\[([\s\S]*?)\]/);
+            if (storyMatch) {
+                const extractedStory = storyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+                let extractedChoices = ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng'];
+                if (choicesMatch) {
+                    const items = choicesMatch[1].match(/"((?:\\.|[^"\\])*)"/g);
+                    if (items && items.length >= 1) {
+                        extractedChoices = items.slice(0, 3).map(s => s.slice(1, -1).replace(/\\"/g, '"'));
+                    }
+                }
+                return { story: extractedStory, choices: extractedChoices };
+            }
+
+            return {
+                story: text || 'Thiên cơ tạm thời mơ hồ...',
+                choices: ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng']
+            };
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs = 20000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function callGeminiRaw(prompt, apiKey) {
+            const errors = [];
+
+            // 1. Thử cổng interactions với gemini-4-hydrogen
+            for (const mode of ['header', 'query']) {
+                try {
+                    const url = mode === 'header'
+                        ? 'https://generativelanguage.googleapis.com/v1beta/interactions'
+                        : `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(apiKey)}`;
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (mode === 'header') headers['x-goog-api-key'] = apiKey;
+
+                    const res = await fetchWithTimeout(url, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ model: 'gemini-4-hydrogen', input: prompt })
+                    }, 20000);
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        const text = data?.outputs?.[0]?.content?.[0]?.text
+                            || data?.output_text
+                            || data?.candidates?.[0]?.content?.parts?.[0]?.text
+                            || JSON.stringify(data);
+                        return { text, via: `interactions (${mode})` };
+                    }
+                    const errBody = await res.text();
+                    errors.push(`[interactions (${mode})] HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+                } catch (e) {
+                    errors.push(`[interactions (${mode})] ${e.name === 'AbortError' ? 'Quá thời gian 20s' : e.message}`);
+                }
+            }
+
+            // 2. Tự hỏi danh sách model khả dụng với key của người dùng
+            try {
+                const listRes = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { method: 'GET' }, 10000);
                 if (listRes.ok) {
                     const listData = await listRes.json();
                     const models = (listData.models || [])
-                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
                         .map(m => m.name.replace(/^models\//, ''))
-                        .filter(n => n.includes('gemini') && !n.includes('embedding') && !n.includes('imagen') && !n.includes('tts'));
+                        .filter(name => name.includes('gemini'))
+                        .slice(0, 5);
 
-                    // Ưu tiên các bản flash / mới nhất trước
-                    models.sort((a, b) => {
-                        const aFlash = a.includes('flash') ? 0 : 1;
-                        const bFlash = b.includes('flash') ? 0 : 1;
-                        if (aFlash !== bFlash) return aFlash - bFlash;
-                        return b.localeCompare(a);
-                    });
-
-                    for (const modelName of models.slice(0, 6)) {
-                        attempts.push({
-                            name: `generateContent (${modelName})`,
-                            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                            headers: { 'Content-Type': 'application/json' },
-                            body: { contents: [{ role: 'user', parts: [{ text: promptText }] }] }
-                        });
+                    for (const modelName of models) {
+                        try {
+                            const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                                    generationConfig: { temperature: 0.85 }
+                                })
+                            }, 20000);
+                            if (res.ok) {
+                                const data = await res.json();
+                                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                                if (text) return { text, via: `generateContent (${modelName})` };
+                            }
+                            const errBody = await res.text();
+                            errors.push(`[${modelName}] HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+                        } catch (e) {
+                            errors.push(`[${modelName}] ${e.name === 'AbortError' ? 'Quá thời gian 20s' : e.message}`);
+                        }
                     }
+                } else {
+                    const errBody = await listRes.text();
+                    errors.push(`[models] HTTP ${listRes.status}: ${errBody.slice(0, 120)}`);
                 }
-            } catch (_) {
-                // Bỏ qua nếu không lấy được danh sách model
+            } catch (e) {
+                errors.push(`[models] ${e.message}`);
             }
 
-            // Dự phòng thêm cổng interactions với query key phòng trường hợp header bị chặn
-            attempts.push({
-                name: 'interactions (query fallback)',
-                url: `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(apiKey)}`,
-                headers: { 'Content-Type': 'application/json' },
-                body: { model: 'gemini-4-hydrogen', input: promptText }
-            });
-
-            const errors = [];
-            for (const att of attempts) {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 15000);
-                try {
-                    const res = await fetch(att.url, {
-                        method: 'POST',
-                        headers: att.headers,
-                        body: JSON.stringify(att.body),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timeoutId);
-
-                    if (!res.ok) {
-                        const errText = await res.text().catch(() => '');
-                        errors.push(`[${att.name}] HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
-                        continue;
-                    }
-
-                    const data = await res.json();
-                    const raw =
-                        data?.outputs?.[0]?.content?.[0]?.text ||
-                        data?.outputs?.[0]?.text ||
-                        data?.output?.text ||
-                        data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-                        data?.text ||
-                        '';
-
-                    if (raw && raw.trim()) {
-                        return { raw: raw.trim(), via: att.name };
-                    }
-                    errors.push(`[${att.name}] Phản hồi rỗng hoặc sai cấu trúc JSON`);
-                } catch (err) {
-                    clearTimeout(timeoutId);
-                    errors.push(
-                        err.name === 'AbortError'
-                            ? `[${att.name}] Quá thời gian chờ (15s)`
-                            : `[${att.name}] ${err.message || 'Lỗi mạng / CORS'}`
-                    );
-                }
-            }
-            throw new Error(errors.join(' | ') || 'Không thể kết nối Gemini API');
+            throw new Error(errors.join(' | '));
         }
 
         async function callGemini(actionText) {
             const apiKey = getApiKey();
-            if (!apiKey) {
-                throw new Error('NO_API_KEY');
-            }
+            if (!apiKey) throw new Error('NO_API_KEY');
 
+            const realmNotesText = REALMS.map((r, i) => `${i + 1}. ${r}: ${REALM_NOTES[r]}`).join('\n');
+            const settingInstruction = state.worldSetting === 'urban'
+                ? URBAN_SETTING_NOTE
+                : 'Bối cảnh TU TIÊN PHỔ THÔNG (tông môn, học viện, bí cảnh, đại lục cổ xưa).';
             const modeInstruction = state.mode === 'companion'
-                ? `Người chơi KHÔNG phải nhân vật chính mà là bạn của nhân vật chính Lâm Thiên Hạo (nghịch thiên, chín chắn, không ngu dốt). Bối cảnh ban đầu ở học viện.`
-                : `Người chơi đang ở chế độ TỰ TẠO THẾ GIỚI (độc hành, không bắt buộc có Lâm Thiên Hạo).`;
-
-            const heavenNote = state.heavenLetter.trim()
-                ? `\n[THƯ CHO THIÊN ĐẠO - LỜI DẶN BẮT BUỘC CỦA NGƯỜI CHƠI]: ${state.heavenLetter.trim()}\nHãy tuân thủ nghiêm túc lời dặn này khi điều chỉnh nhịp độ cốt truyện và tốc độ tăng tu vi.`
-                : '';
+                ? 'Người chơi là bạn của nhân vật chính Lâm Thiên Hạo (nghịch thiên, chín chắn, trầm ổn).'
+                : 'Người chơi ở chế độ TỰ TẠO THẾ GIỚI (độc hành, không bắt buộc có Lâm Thiên Hạo).';
 
             const systemPrompt = `Bạn là người dẫn truyện (Game Master) cho game Text RPG Tu Tiên tiếng Việt.
-Hệ thống 10 cảnh giới (mỗi cảnh giới 9 tầng): Tối Thể, Ngưng Khí (khai mở nguyên tố: hỏa, thủy/hàn, kim, thổ, mộc, lôi, quang, ám, phong), Thông U, Huyền Võ (ngưng tụ võ hồn), Thiên Võ, Tôn Giả, Linh Tướng (ngưng tụ võ hồn thành pháp tướng), Quy Chân, Độ Kiếp, Thánh Cảnh.
-${modeInstruction}${heavenNote}
+${settingInstruction}
+${modeInstruction}
+Hệ thống 10 cảnh giới (mỗi cảnh giới 9 tầng):
+${realmNotesText}
 Trạng thái hiện tại: Tên=${state.playerName}, Tuổi=${state.age}, Cảnh giới=${REALMS[state.realmIndex]} Tầng ${state.layer}/9, Lượt=${state.turn}.
-Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
+Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown, không dùng dấu ngoặc kép thừa bên trong story):
 {"story":"đoạn truyện 2-3 đoạn ngắn hấp dẫn tiếng Việt","choices":["lựa chọn 1","lựa chọn 2","lựa chọn 3"],"realmIndex":${state.realmIndex},"layer":${state.layer},"ageDelta":0,"elementOrSoul":"giữ nguyên hoặc cập nhật nếu đột phá","companionNote":"cập nhật ngắn trạng thái Lâm Thiên Hạo nếu có"}`;
 
             const userPrompt = actionText
                 ? `Hành động của người chơi: "${actionText}". Hãy viết diễn biến tiếp theo.`
                 : (state.customOpening
-                    ? `Hãy mở đầu câu chuyện dựa trên thiết lập của người chơi: "${state.customOpening}".`
-                    : `Hãy mở đầu câu chuyện lượt 1 một cách cuốn hút.`);
+                    ? `Hãy mở đầu câu chuyện dựa trên thiết lập: "${state.customOpening}".`
+                    : 'Hãy mở đầu câu chuyện lượt 1 một cách cuốn hút.');
 
-            const { raw } = await callGeminiRaw(`${systemPrompt}\n\n${userPrompt}`, apiKey);
-
-            // Lọc bỏ dấu ```json ... ``` nếu AI có bọc markdown
-            const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-            const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-            const candidate = jsonMatch ? jsonMatch[0] : cleaned;
-            let parsed = null;
-            try {
-                parsed = JSON.parse(candidate);
-            } catch (_) {
-                // Dự phòng khi AI viết dấu ngoặc kép hoặc xuống dòng thật trong chuỗi JSON
-                try {
-                    const sanitized = candidate
-                        .replace(/\r?\n/g, '\\n')
-                        .replace(/,\s*([}\]])/g, '$1');
-                    parsed = JSON.parse(sanitized);
-                } catch (__) {
-                    const storyMatch = candidate.match(/"story"\s*:\s*"([\s\S]*?)"\s*,\s*"choices"\s*:/);
-                    const choicesMatch = candidate.match(/"choices"\s*:\s*\[([\s\S]*?)\]/);
-                    const realmMatch = candidate.match(/"realmIndex"\s*:\s*(\d+)/);
-                    const layerMatch = candidate.match(/"layer"\s*:\s*(\d+)/);
-                    const ageMatch = candidate.match(/"ageDelta"\s*:\s*(\d+)/);
-                    const elementMatch = candidate.match(/"elementOrSoul"\s*:\s*"([^"]*)"/);
-                    const companionMatch = candidate.match(/"companionNote"\s*:\s*"([^"]*)"/);
-
-                    if (storyMatch) {
-                        let extractedChoices = [];
-                        if (choicesMatch) {
-                            extractedChoices = Array.from(choicesMatch[1].matchAll(/"((?:\\.|[^"\\])*)"/g))
-                                .map(m => m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"').trim())
-                                .filter(Boolean);
-                        }
-                        parsed = {
-                            story: storyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').trim(),
-                            choices: extractedChoices,
-                            realmIndex: realmMatch ? Number(realmMatch[1]) : undefined,
-                            layer: layerMatch ? Number(layerMatch[1]) : undefined,
-                            ageDelta: ageMatch ? Number(ageMatch[1]) : undefined,
-                            elementOrSoul: elementMatch ? elementMatch[1] : undefined,
-                            companionNote: companionMatch ? companionMatch[1] : undefined
-                        };
-                    }
-                }
-            }
-
-            if (!parsed) {
-                // Nếu hoàn toàn không phải JSON thì hiển thị văn bản thường
-                return {
-                    story: cleaned,
-                    choices: ['Tiếp tục tu luyện', 'Quan sát xung quanh', 'Hành động thận trọng']
-                };
-            }
+            const { text } = await callGeminiRaw(`${systemPrompt}\n\n${userPrompt}`, apiKey);
+            const parsed = parseAIResponseText(text);
 
             if (typeof parsed.realmIndex === 'number') {
                 state.realmIndex = Math.max(0, Math.min(REALMS.length - 1, parsed.realmIndex));
@@ -1116,6 +881,8 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             hideError();
 
             if (actionText) {
+                state.undoStack.push(createUndoSnapshot());
+                if (state.undoStack.length > 20) state.undoStack.shift();
                 appendStoryCard('player', actionText);
                 state.turn += 1;
             }
@@ -1128,7 +895,7 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             } catch (err) {
                 state.usingOffline = true;
                 if (err.message !== 'NO_API_KEY') {
-                    showError(`Không kết nối được Gemini AI (${err.message}). Đã tự động chuyển sang chế độ Offline (Thiên Đạo Mô Phỏng).`);
+                    showError(`Không kết nối được Gemini AI (${err.message.slice(0, 220)}). Đã tự động chuyển sang chế độ Offline (Thiên Đạo Mô Phỏng).`);
                 }
                 result = generateOfflineTurn(actionText);
             } finally {
@@ -1137,15 +904,13 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
 
             appendStoryCard('ai', result.story);
             renderChoices(result.choices);
+            lastSavedSnapshot = JSON.parse(JSON.stringify(state));
             updateHUD();
-
-            if (typeof window.saveGameToCloud === 'function') {
-                window.saveGameToCloud(buildSavePayload());
-            }
         }
 
-        window.startGame = function (playerName, customOpening, mode) {
+        window.startGame = function (playerName, customOpening, mode, worldSetting) {
             state.playerName = playerName;
+            state.worldSetting = worldSetting || 'classic';
             state.mode = mode || 'companion';
             state.customOpening = customOpening || '';
             state.age = 15;
@@ -1156,6 +921,7 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             state.turn = 1;
             state.storyLog = [];
             state.lastChoices = [];
+            state.undoStack = [];
             storyContainer.innerHTML = '';
             hideError();
 
@@ -1188,6 +954,26 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
         document.getElementById('btn-open-settings').addEventListener('click', openSettings);
         document.getElementById('btn-open-settings-start').addEventListener('click', openSettings);
         document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+        document.getElementById('btn-test-key').addEventListener('click', async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                apiTestStatus.textContent = 'Vui lòng nhập API Key trước khi kiểm tra.';
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-amber-950/60 border-amber-500/40 text-amber-200';
+                return;
+            }
+            apiTestStatus.textContent = 'Đang kiểm tra kết nối tới Gemini AI...';
+            apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-gold-200';
+            try {
+                const res = await callGeminiRaw('Trả lời ngắn gọn 1 câu: Xin chào Đạo Hữu!', key);
+                apiTestStatus.textContent = `✓ Kết nối thành công qua [${res.via}]! Phản hồi: ${res.text.slice(0, 80)}`;
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            } catch (err) {
+                apiTestStatus.textContent = `✗ Lỗi kết nối: ${err.message}`;
+                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-rose-950/60 border-rose-500/40 text-rose-200 break-words';
+            }
+        });
+
         document.getElementById('btn-save-key').addEventListener('click', () => {
             const val = apiKeyInput.value.trim();
             if (val) localStorage.setItem(API_KEY_STORAGE, val);
@@ -1196,75 +982,12 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
             setTimeout(() => settingsModal.classList.add('hidden'), 600);
         });
-        document.getElementById('btn-test-key').addEventListener('click', async () => {
-            const val = apiKeyInput.value.trim() || getApiKey();
-            if (!val) {
-                apiTestStatus.textContent = 'Vui lòng dán API Key trước khi kiểm tra.';
-                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-amber-950/60 border-amber-500/40 text-amber-200';
-                return;
-            }
-            apiTestStatus.textContent = 'Đang kiểm tra kết nối tới Gemini AI...';
-            apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
-            try {
-                const { via } = await callGeminiRaw('Trả lời đúng 1 chữ: OK', val);
-                apiTestStatus.textContent = `✓ Kết nối thành công qua: ${via}`;
-                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
-            } catch (err) {
-                apiTestStatus.textContent = `✗ Lỗi kết nối: ${err.message}`;
-                apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-rose-950/70 border-rose-500/40 text-rose-200 break-words';
-            }
-        });
+
         document.getElementById('btn-clear-key').addEventListener('click', () => {
             localStorage.removeItem(API_KEY_STORAGE);
             apiKeyInput.value = '';
             apiTestStatus.textContent = 'Đã xóa Key khỏi trình duyệt.';
             apiTestStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
-        });
-
-        // Modal Thư cho Thiên Đạo
-        const heavenModal = document.getElementById('heaven-letter-modal');
-        const heavenInput = document.getElementById('heaven-letter-input');
-        const heavenStatus = document.getElementById('heaven-letter-status');
-
-        document.getElementById('btn-open-heaven-letter').addEventListener('click', () => {
-            heavenInput.value = state.heavenLetter || '';
-            heavenStatus.classList.add('hidden');
-            heavenModal.classList.remove('hidden');
-        });
-        document.getElementById('btn-close-heaven-letter').addEventListener('click', () => heavenModal.classList.add('hidden'));
-
-        document.querySelectorAll('.heaven-tag').forEach((tagBtn) => {
-            tagBtn.addEventListener('click', () => {
-                const snippet = tagBtn.getAttribute('data-text') || '';
-                if (!snippet) return;
-                const current = heavenInput.value.trim();
-                heavenInput.value = current ? `${current}\n- ${snippet}` : `- ${snippet}`;
-                heavenInput.focus();
-            });
-        });
-
-        document.getElementById('btn-save-heaven-letter').addEventListener('click', () => {
-            state.heavenLetter = heavenInput.value.trim();
-            updateHUD();
-            if (typeof window.saveGameToCloud === 'function') {
-                window.saveGameToCloud(buildSavePayload());
-            }
-            heavenStatus.textContent = state.heavenLetter
-                ? 'Đã gửi Thư cho Thiên Đạo! Áp dụng cho các lượt tiếp theo.'
-                : 'Đã xóa lời dặn cho Thiên Đạo.';
-            heavenStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
-            setTimeout(() => heavenModal.classList.add('hidden'), 650);
-        });
-
-        document.getElementById('btn-clear-heaven-letter').addEventListener('click', () => {
-            heavenInput.value = '';
-            state.heavenLetter = '';
-            updateHUD();
-            if (typeof window.saveGameToCloud === 'function') {
-                window.saveGameToCloud(buildSavePayload());
-            }
-            heavenStatus.textContent = 'Đã xóa Thư cho Thiên Đạo.';
-            heavenStatus.className = 'text-xs rounded-xl px-3 py-2 border bg-ink-850 border-gold-500/30 text-slate-300';
         });
 
         // Modal chơi lại
@@ -1275,19 +998,25 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             restartModal.classList.add('hidden');
             gameScreen.classList.add('hidden');
             startScreen.classList.remove('hidden');
+            updateSavedBanner();
         });
     </script>
 
-    <!-- ==================== LOGIC MODAL CHỌN CHẾ ĐỘ & MỞ ĐẦU ==================== -->
+    <!-- ==================== LOGIC MODAL CHỌN BỐI CẢNH / CHẾ ĐỘ / MỞ ĐẦU ==================== -->
     <script>
         (function () {
             const startForm = document.getElementById('start-form');
             const playerNameInput = document.getElementById('player-name-input');
             const openingModal = document.getElementById('opening-choice-modal');
 
+            const worldSettingStep = document.getElementById('world-setting-step');
+            const btnSettingClassic = document.getElementById('btn-setting-classic');
+            const btnSettingUrban = document.getElementById('btn-setting-urban');
+
             const modeSelectStep = document.getElementById('mode-select-step');
             const btnModeCompanion = document.getElementById('btn-mode-companion');
             const btnModeCustomWorld = document.getElementById('btn-mode-custom-world');
+            const btnBackToSetting = document.getElementById('btn-back-to-setting');
 
             const openingSelectStep = document.getElementById('opening-select-step');
             const openingStepTag = document.getElementById('opening-step-tag');
@@ -1310,12 +1039,21 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
             const btnCancel = document.getElementById('btn-opening-cancel');
 
             let pendingPlayerName = '';
+            let selectedSetting = 'classic';
             let selectedMode = 'companion';
 
-            function showModeSelectModal() {
-                modeSelectStep.classList.remove('hidden');
+            function showSettingStep() {
+                worldSettingStep.classList.remove('hidden');
+                modeSelectStep.classList.add('hidden');
                 openingSelectStep.classList.add('hidden');
                 openingModal.classList.remove('hidden');
+            }
+
+            function showModeStep(setting) {
+                if (setting) selectedSetting = setting;
+                worldSettingStep.classList.add('hidden');
+                modeSelectStep.classList.remove('hidden');
+                openingSelectStep.classList.add('hidden');
             }
 
             function showOpeningStep(mode) {
@@ -1327,23 +1065,21 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
                 customOpeningInput.value = '';
 
                 if (mode === 'companion') {
-                    openingStepTag.textContent = 'Đồng Hành Cùng Lâm Thiên Hạo';
+                    openingStepTag.textContent = 'Bước 3 / 3 • Đồng Hành Cùng Lâm Thiên Hạo';
                     openingStepTitle.textContent = 'Chọn Cách Mở Đầu';
                     openingStepDesc.innerHTML = 'Ngươi muốn bắt đầu câu chuyện cùng <span class="text-gold-300 font-medium">Lâm Thiên Hạo</span> theo hướng nào?';
-                    btnOpeningRandomDesc.textContent = 'Bắt đầu theo kịch bản Học Viện do Thiên Đạo sắp đặt.';
+                    btnOpeningRandomDesc.textContent = 'Bắt đầu theo kịch bản do Thiên Đạo sắp đặt.';
                     btnOpeningCustomLabel.textContent = '✍️ Tự viết mở đầu';
                     btnOpeningCustomDesc.textContent = 'Tự nhập hoàn cảnh, sự kiện khởi đầu theo ý muốn.';
                     customOpeningLabel.textContent = 'Nội dung mở đầu của ngươi';
-                    customOpeningInput.placeholder = 'Ví dụ: Ta và Lâm Thiên Hạo tình cờ nhặt được một mảnh ngọc cổ phát sáng sau giờ luyện thể ở hậu sơn Học Viện...';
                 } else {
-                    openingStepTag.textContent = 'Tự Tạo Thế Giới';
+                    openingStepTag.textContent = 'Bước 3 / 3 • Tự Tạo Thế Giới';
                     openingStepTitle.textContent = 'Thiết Lập Thế Giới';
                     openingStepDesc.textContent = 'Ngươi muốn Thiên Đạo tạo thế giới ngẫu nhiên hay tự nhập bối cảnh riêng?';
-                    btnOpeningRandomDesc.textContent = 'Thiên Đạo tự sinh đại lục, tông môn và biến cố khởi đầu.';
+                    btnOpeningRandomDesc.textContent = 'Thiên Đạo tự sinh thế giới và biến cố khởi đầu.';
                     btnOpeningCustomLabel.textContent = '✍️ Tự nhập';
                     btnOpeningCustomDesc.textContent = 'Tự mô tả thế giới, cảnh giới, thế lực và xuất thân của ngươi.';
                     customOpeningLabel.textContent = 'Thiết lập thế giới của ngươi';
-                    customOpeningInput.placeholder = 'Ví dụ: Cửu Châu đại lục linh khí suy tàn, ma đạo trỗi dậy, ta là đệ tử ngoại môn của một tông môn nhỏ vùng biên ải...';
                 }
             }
 
@@ -1353,7 +1089,7 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
 
             function launchGameWithOpening(customText) {
                 hideOpeningModal();
-                window.startGame(pendingPlayerName, customText || '', selectedMode);
+                window.startGame(pendingPlayerName, customText || '', selectedMode, selectedSetting);
             }
 
             startForm.addEventListener('submit', function (e) {
@@ -1361,12 +1097,15 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown) theo cấu trúc:
                 if (!name) return;
                 e.preventDefault();
                 pendingPlayerName = name;
-                showModeSelectModal();
+                showSettingStep();
             });
 
+            btnSettingClassic.addEventListener('click', () => showModeStep('classic'));
+            btnSettingUrban.addEventListener('click', () => showModeStep('urban'));
+            btnBackToSetting.addEventListener('click', showSettingStep);
             btnModeCompanion.addEventListener('click', () => showOpeningStep('companion'));
             btnModeCustomWorld.addEventListener('click', () => showOpeningStep('custom_world'));
-            btnBackToMode.addEventListener('click', showModeSelectModal);
+            btnBackToMode.addEventListener('click', () => showModeStep());
             btnRandom.addEventListener('click', () => launchGameWithOpening(''));
             btnCustom.addEventListener('click', () => {
                 openingButtons.classList.add('hidden');
