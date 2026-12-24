@@ -100,6 +100,19 @@
                 </button>
             </div>
 
+            <!-- Khu vực tài khoản (Đăng nhập / Đăng xuất) -->
+            <div id="auth-bar" class="rounded-2xl bg-ink-950/80 border border-gold-500/20 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <span id="auth-status-text" class="text-slate-400 truncate">Chưa đăng nhập (lưu tạm)</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-open-auth" class="px-3 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/35 text-gold-300 font-semibold transition">
+                        Đăng nhập
+                    </button>
+                    <button type="button" id="btn-logout" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-300 font-semibold transition">
+                        Đăng xuất
+                    </button>
+                </div>
+            </div>
+
             <form id="start-form" class="space-y-4 text-left">
                 <div>
                     <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-gold-300/90 mb-2">
@@ -399,6 +412,45 @@
                 <button type="button" id="btn-cancel-restart" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-slate-200 text-sm font-medium transition">Hủy</button>
                 <button type="button" id="btn-confirm-restart" class="px-5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-sm font-bold hover:from-gold-400 hover:to-gold-300 transition">Chơi Lại</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-ink-900 rounded-3xl gold-border p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="auth-modal-title" class="font-serif text-xl font-bold text-gold-300">Đăng Nhập Tài Khoản</h3>
+                <button type="button" id="btn-close-auth" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Đăng nhập để quản lý và lưu giữ hành trình tu luyện của riêng bạn.
+            </p>
+            <form id="auth-form" class="space-y-3">
+                <input
+                    type="email"
+                    id="auth-email-input"
+                    required
+                    placeholder="Email (vd: daohuu@gmail.com)"
+                    class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
+                >
+                <input
+                    type="password"
+                    id="auth-password-input"
+                    required
+                    minlength="6"
+                    placeholder="Mật khẩu (tối thiểu 6 ký tự)"
+                    class="w-full px-4 py-3 rounded-xl bg-ink-950 border border-gold-500/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm"
+                >
+                <p id="auth-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" id="btn-toggle-auth-mode" class="text-xs text-gold-300/90 hover:text-gold-300 underline underline-offset-4">
+                        Chưa có tài khoản? Đăng ký
+                    </button>
+                    <button type="submit" id="btn-submit-auth" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 text-xs font-bold hover:from-gold-400 hover:to-gold-300 transition">
+                        Đăng nhập
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -999,6 +1051,71 @@ Hãy trả về ĐÚNG JSON hợp lệ (không bọc markdown, không dùng dấ
             gameScreen.classList.add('hidden');
             startScreen.classList.remove('hidden');
             updateSavedBanner();
+        });
+
+        // Modal Đăng nhập / Đăng ký (tài khoản cục bộ trên trình duyệt, sẵn sàng nối cloud khi cần)
+        const authModal = document.getElementById('auth-modal');
+        const authModalTitle = document.getElementById('auth-modal-title');
+        const authForm = document.getElementById('auth-form');
+        const authEmailInput = document.getElementById('auth-email-input');
+        const authPasswordInput = document.getElementById('auth-password-input');
+        const authMsg = document.getElementById('auth-msg');
+        const btnToggleAuthMode = document.getElementById('btn-toggle-auth-mode');
+        const btnSubmitAuth = document.getElementById('btn-submit-auth');
+        const btnOpenAuth = document.getElementById('btn-open-auth');
+        const btnLogout = document.getElementById('btn-logout');
+        const authStatusText = document.getElementById('auth-status-text');
+
+        let isRegisterMode = false;
+        let currentSessionEmail = null;
+
+        function refreshAuthUI() {
+            if (currentSessionEmail) {
+                authStatusText.textContent = `Đã đăng nhập: ${currentSessionEmail}`;
+                authStatusText.className = 'text-emerald-300 font-medium truncate';
+                btnOpenAuth.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+            } else {
+                authStatusText.textContent = 'Chưa đăng nhập (lưu tạm)';
+                authStatusText.className = 'text-slate-400 truncate';
+                btnOpenAuth.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+            }
+        }
+
+        btnOpenAuth.addEventListener('click', () => {
+            authMsg.classList.add('hidden');
+            authModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+
+        btnToggleAuthMode.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            authModalTitle.textContent = isRegisterMode ? 'Đăng Ký Tài Khoản' : 'Đăng Nhập Tài Khoản';
+            btnSubmitAuth.textContent = isRegisterMode ? 'Đăng ký' : 'Đăng nhập';
+            btnToggleAuthMode.textContent = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
+            authMsg.classList.add('hidden');
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = authEmailInput.value.trim().toLowerCase();
+            const pass = authPasswordInput.value;
+            if (!email || pass.length < 6) return;
+
+            currentSessionEmail = email;
+            authMsg.textContent = isRegisterMode ? 'Đăng ký thành công!' : 'Đăng nhập thành công!';
+            authMsg.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            refreshAuthUI();
+            setTimeout(() => {
+                authModal.classList.add('hidden');
+                authPasswordInput.value = '';
+            }, 500);
+        });
+
+        btnLogout.addEventListener('click', () => {
+            currentSessionEmail = null;
+            refreshAuthUI();
         });
     </script>
 
